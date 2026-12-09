@@ -1,30 +1,30 @@
 "use server";
 
 import { z } from "zod";
-import { MIN_COVERAGE, MIN_RANK, QUESTION_MAX_LENGTH, STARTER_QUESTIONS } from "@/lib/assistant";
+import {
+  type AskResult,
+  type KeywordMatch,
+  type SemanticMatch,
+  QUESTION_MAX_LENGTH,
+  isGoodKeyword,
+  isGoodSemantic,
+  toAskResult,
+} from "@/lib/assistant";
+import { requireEnv } from "@/lib/env";
 import { createPublicClient } from "@/lib/supabase/server";
 
-export type AskResult =
-  | {
-      kind: "answer";
-      /** First sentence: the direct answer. */
-      lead: string;
-      /** The rest of the section, by paragraph. */
-      more: string[];
-      source: { doc_title: string; section: string; source_file: string };
-      related: string[];
-    }
-  | { kind: "unknown"; suggestions: string[] }
-  | { kind: "error"; message: string };
-
-type Match = { source_file: string; doc_title: string; section: string; content: string; rank: number; coverage: number };
-
 const questionSchema = z.string().trim().min(2, "Type a question first.").max(QUESTION_MAX_LENGTH);
+
+/** Long enough for a cold start of the Edge Function; after that the keyword search takes over. */
+const ASK_TIMEOUT_MS = 8000;
 
 /**
  * Retrieval only: finds the best-matching section of the knowledge base and returns it with its source.
  * Nothing is generated, so an answer is always text someone wrote and can check. When no section
- * covers the question well enough, it says so instead of guessing.
+ * matches well enough, it says so instead of guessing.
+ *
+ * Search by meaning first (the `ask` Edge Function: gte-small embeddings + pgvector). If that can't
+ * be reached or has no embeddings yet, fall back to Postgres keyword search so the chat keeps working.
  */
 export async function askQuestion(question: string): Promise<AskResult> {
   const parsed = questionSchema.safeParse(question);
@@ -32,30 +32,34 @@ export async function askQuestion(question: string): Promise<AskResult> {
     return { kind: "error", message: parsed.error.issues[0]?.message ?? "That question can't be searched." };
   }
 
+  const semantic = await searchByMeaning(parsed.data);
+  if (semantic) return toAskResult(semantic, isGoodSemantic);
+
   const { data, error } = await createPublicClient().rpc("search_kb", { q: parsed.data, max_results: 4 });
   if (error) return { kind: "error", message: "The knowledge base couldn't be searched. Try again." };
+  return toAskResult(data as KeywordMatch[], isGoodKeyword);
+}
 
-  const matches = data as Match[];
-  const good = matches.filter((m) => m.coverage >= MIN_COVERAGE && m.rank >= MIN_RANK);
-  const best = good[0];
-
-  if (!best) {
-    // Weak matches are still the closest topics we have; otherwise fall back to starter questions.
-    const nearby = matches.map((m) => m.section);
-    return { kind: "unknown", suggestions: (nearby.length > 0 ? nearby : STARTER_QUESTIONS).slice(0, 3) };
+/** Matches from the ask Edge Function, or null when it fails, times out or returns nothing. */
+async function searchByMeaning(question: string): Promise<SemanticMatch[] | null> {
+  const url = requireEnv("NEXT_PUBLIC_SUPABASE_URL", process.env.NEXT_PUBLIC_SUPABASE_URL);
+  const anonKey = requireEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  try {
+    const response = await fetch(`${url}/functions/v1/ask`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${anonKey}`, apikey: anonKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ question }),
+      signal: AbortSignal.timeout(ASK_TIMEOUT_MS),
+      cache: "no-store",
+    });
+    if (!response.ok) {
+      console.error(`ask Edge Function returned ${response.status}; using keyword search.`);
+      return null;
+    }
+    const body = (await response.json()) as { matches?: SemanticMatch[] };
+    return Array.isArray(body.matches) && body.matches.length > 0 ? body.matches : null;
+  } catch (error) {
+    console.error("ask Edge Function unreachable; using keyword search.", error);
+    return null;
   }
-
-  const paragraphs = best.content.split(/\n\s*\n/).map((p) => p.replace(/\s+/g, " ").trim());
-  const [first, ...rest] = paragraphs;
-  const sentenceEnd = first.search(/[.!?](\s|$)/);
-  const lead = sentenceEnd === -1 ? first : first.slice(0, sentenceEnd + 1);
-  const remainder = first.slice(lead.length).trim();
-
-  return {
-    kind: "answer",
-    lead,
-    more: [remainder, ...rest].filter(Boolean),
-    source: { doc_title: best.doc_title, section: best.section, source_file: best.source_file },
-    related: good.slice(1, 3).map((m) => m.section),
-  };
 }

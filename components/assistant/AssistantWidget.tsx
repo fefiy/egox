@@ -3,7 +3,8 @@
 import { FileText, LoaderCircle, MessageCircle, RotateCcw, SendHorizontal, Sprout, X } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
-import { type AskResult, askQuestion } from "@/app/assistant/actions";
+import { askQuestion } from "@/app/assistant/actions";
+import type { AskResult } from "@/lib/assistant";
 
 type Turn = { id: number; question: string; result: AskResult | null };
 type AskFn = (question: string, retryId?: number) => Promise<void>;

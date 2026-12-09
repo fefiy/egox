@@ -3,6 +3,9 @@
 ## How do trees help fight climate change?
 Trees take carbon dioxide out of the air and store the carbon in their wood, roots and the soil around them. While they grow they act as a carbon sink. A forest that is cut down or burned releases much of that stored carbon again, so protecting existing forest matters as much as planting new trees.
 
+## Is protecting existing forest as important as planting trees?
+Yes, often more so. A mature forest already holds a large store of carbon, soil and water that a new plantation takes decades to build, and cutting or burning it releases that carbon at once. Avoiding deforestation and letting degraded forest regrow are usually cheaper and more reliable than planting, and work best alongside it.
+
 ## How much carbon does one tree store?
 It depends heavily on the species, the climate and the age of the tree, so there is no single number. A young seedling stores almost nothing in its first years; most carbon is stored once a tree is large. Projects should report estimates as ranges and explain the method, rather than quote one figure per tree.
 

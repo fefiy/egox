@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "reset-demo": "node --env-file=.env scripts/reset-demo.mts",
-    "load-kb": "node --env-file=.env scripts/load-kb.mts"
+    "load-kb": "node --env-file=.env scripts/load-kb.mts",
+    "embed-kb": "node --env-file=.env scripts/embed-kb.mts",
+    "test-assistant": "node --env-file=.env --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-assistant.mts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

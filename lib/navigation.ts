@@ -8,6 +8,7 @@ export const PRIMARY_NAV: NavItem[] = [
   { href: "/projects", label: "Projects" },
   { href: "/map", label: "Map" },
   { href: "/trees", label: "Trees" },
+  { href: "/about", label: "About" },
 ];
 
 /** Separate from public nav: it is a demo admin tool, styled as a secondary action. */

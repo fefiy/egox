@@ -7,7 +7,6 @@ import {
   MessageCircleQuestion,
   QrCode,
   ScanLine,
-  Sprout,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -46,7 +45,6 @@ export default function HomePage() {
           <FeaturedProjects />
         </Suspense>
       </section>
-      <Journey />
       <ClosingCta />
     </>
   );
@@ -57,7 +55,6 @@ export default function HomePage() {
 function Hero() {
   return (
     <section data-surface="dark" className="relative overflow-hidden bg-forest-950 text-white">
-      <GrowthRings />
       <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pt-14 pb-28 sm:px-6 sm:pt-20 sm:pb-32 lg:grid-cols-[1.15fr_1fr]">
         <div>
           <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-sm font-medium text-mint-100">
@@ -86,48 +83,14 @@ function Hero() {
   );
 }
 
-/** A landscape "window" with a tree tag pinned to it: shows at a glance what E-GOX traces. */
+/** A landscape "window" showing at a glance what E-GOX traces. */
 function HeroVisual() {
   return (
     <div className="relative hidden lg:block">
       <div className="overflow-hidden rounded-[2rem] border border-white/10 shadow-2xl shadow-black/30">
         <ProjectImage slug="egox-hero-landscape" category="reforestation" className="aspect-[4/3] w-full" sizes="(min-width: 1024px) 40vw, 1px" priority />
       </div>
-      <Link
-        href={`/trees/${FEATURED_TREE_CODE}`}
-        className="group absolute -bottom-8 -left-8 flex items-center gap-4 rounded-2xl bg-white p-4 pr-6 text-ink-900 shadow-xl"
-      >
-        <span className="flex size-14 items-center justify-center rounded-xl bg-mint-100 text-forest-800">
-          <QrCode aria-hidden="true" className="size-8" strokeWidth={1.5} />
-        </span>
-        <span>
-          <span className="block text-xs font-semibold tracking-wide text-stone-600 uppercase">Tagged tree</span>
-          <span className="block font-display text-lg font-extrabold tabular-nums">{FEATURED_TREE_CODE}</span>
-          <span className="inline-flex items-center gap-1 text-sm font-semibold text-forest-600 group-hover:underline">
-            See its story <ArrowUpRight aria-hidden="true" className="size-4" />
-          </span>
-        </span>
-      </Link>
-      <div className="absolute -top-5 -right-5 rounded-2xl bg-adey-400 px-4 py-3 text-ink-900 shadow-lg">
-        <span className="block text-xs font-semibold tracking-wide uppercase">Demo data</span>
-        <span className="block text-sm">Illustrative, not verified</span>
-      </div>
     </div>
-  );
-}
-
-/** Decorative tree growth rings, echoing the logo. */
-function GrowthRings() {
-  return (
-    <svg
-      aria-hidden="true"
-      className="pointer-events-none absolute -top-40 -left-40 size-[36rem] text-mint-100 opacity-10"
-      viewBox="0 0 400 400"
-    >
-      {[60, 100, 140, 180].map((r) => (
-        <circle key={r} cx="200" cy="200" r={r} fill="none" stroke="currentColor" strokeWidth="1.5" />
-      ))}
-    </svg>
   );
 }
 
@@ -163,7 +126,6 @@ function NumbersCard({ children }: { children: ReactNode }) {
       <div className="rounded-3xl border border-stone-200 bg-white shadow-[0_20px_50px_-24px_rgba(23,77,54,0.35)]">
         {children}
       </div>
-      <p className="mt-3 px-1 text-xs text-stone-600">Illustrative demo data: numbers from fictional records, not officially verified.</p>
     </section>
   );
 }
@@ -371,52 +333,6 @@ function FeaturedSkeleton() {
 
 // ---------------------------------------------------------------------------
 
-const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
-  {
-    icon: Compass,
-    title: "Discover an initiative",
-    text: "Find reforestation, water, clean energy and waste projects on the map or in the project list.",
-  },
-  {
-    icon: Sprout,
-    title: "Follow its progress",
-    text: "See its status, how many trees are planted, and every documented change in its history.",
-  },
-  {
-    icon: QrCode,
-    title: "Scan a tree",
-    text: "Each tagged tree has a QR code. Scan it to see its species, who planted it and how it's growing.",
-  },
-];
-
-/** How one visitor moves through E-GOX: the features as one journey rather than separate pages. */
-function Journey() {
-  return (
-    <section aria-labelledby="journey-heading" className="border-y border-stone-200 bg-white">
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-        <SectionHeading id="journey-heading" eyebrow="How it works" title="From a project to a single tree" />
-        <div className="relative mt-12">
-          <div aria-hidden="true" className="absolute top-6 right-[16%] left-[16%] hidden h-px bg-stone-200 md:block" />
-          <ol className="relative grid gap-10 md:grid-cols-3 md:gap-6">
-          {STEPS.map((step, i) => (
-            <li key={step.title} className="relative flex gap-4 md:flex-col md:items-center md:text-center">
-              <div className="relative flex size-12 shrink-0 items-center justify-center rounded-full border border-stone-200 bg-cream-50 text-forest-800">
-                <step.icon aria-hidden="true" className="size-5" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-leaf-500 tabular-nums">Step {i + 1}</p>
-                <h3 className="mt-1 text-lg font-bold">{step.title}</h3>
-                <p className="mt-1 text-stone-600">{step.text}</p>
-              </div>
-            </li>
-          ))}
-          </ol>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function ClosingCta() {
   return (
     <section aria-labelledby="cta-heading" className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
@@ -424,11 +340,6 @@ function ClosingCta() {
         data-surface="dark"
         className="relative overflow-hidden rounded-[2rem] bg-forest-800 px-6 py-12 text-white sm:px-12 sm:py-16"
       >
-        <svg aria-hidden="true" className="pointer-events-none absolute -right-24 -bottom-32 size-96 text-mint-100 opacity-10" viewBox="0 0 400 400">
-          {[60, 100, 140, 180].map((r) => (
-            <circle key={r} cx="200" cy="200" r={r} fill="none" stroke="currentColor" strokeWidth="1.5" />
-          ))}
-        </svg>
         <div className="relative max-w-2xl">
           <h2 id="cta-heading" className="text-3xl font-extrabold text-white sm:text-4xl">
             A greener future, made visible.

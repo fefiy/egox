@@ -65,19 +65,14 @@ function ProjectView({ project }: { project: ProjectDetail }) {
         <ArrowLeft aria-hidden="true" className="size-4" /> All projects
       </Link>
 
-      <div className="relative">
-        <ProjectImage
-          slug={project.slug}
-          category={project.category}
-          wide
-          priority
-          sizes="(min-width: 1152px) 1104px, 100vw"
-          className="h-48 w-full overflow-hidden rounded-3xl sm:h-72"
-        />
-        <p className="absolute right-3 bottom-3 rounded-full bg-black/55 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
-          Illustrative image
-        </p>
-      </div>
+      <ProjectImage
+        slug={project.slug}
+        category={project.category}
+        wide
+        priority
+        sizes="(min-width: 1152px) 1104px, 100vw"
+        className="h-48 w-full overflow-hidden rounded-3xl sm:h-72"
+      />
 
       <header className="mt-6">
         <div className="flex flex-wrap gap-2">

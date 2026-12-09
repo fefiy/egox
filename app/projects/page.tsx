@@ -1,4 +1,3 @@
-import { Info } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -16,22 +15,17 @@ import type { ProjectCategory, ProjectStatus } from "@/lib/types";
 export const metadata: Metadata = {
   title: "Projects",
   description:
-    "Green initiatives across Ethiopia: reforestation, water, clean energy and waste. Demo data.",
+    "Green initiatives across Ethiopia: reforestation, water, clean energy and waste.",
 };
 
 export default function ProjectsPage({ searchParams }: PageProps<"/projects">) {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="max-w-2xl">
-          <h1 className="text-3xl font-extrabold sm:text-4xl">Projects</h1>
-          <p className="mt-3 text-lg text-stone-600">
-            Green initiatives across Ethiopia. Open one to see its progress, its
-            tagged trees and every status change.
-          </p>
-        </div>
-        <p className="inline-flex items-center gap-1.5 rounded-full bg-mint-50 px-3 py-1 text-sm text-stone-600">
-          <Info aria-hidden="true" className="size-4" /> Demo data
+      <header className="max-w-2xl">
+        <h1 className="text-3xl font-extrabold sm:text-4xl">Projects</h1>
+        <p className="mt-3 text-lg text-stone-600">
+          Green initiatives across Ethiopia. Open one to see its progress, its
+          tagged trees and every status change.
         </p>
       </header>
       <Suspense fallback={<ProjectsSkeleton />}>

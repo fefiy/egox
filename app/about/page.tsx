@@ -1,10 +1,10 @@
-import { ArrowRight, Eye, Hand, Info, Route, type LucideIcon } from "lucide-react";
+import { ArrowRight, Eye, Hand, Route, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "What E-GOX is, what you can do with it, and what the demo data means.",
+  description: "What E-GOX is and what you can do with it.",
 };
 
 const PRINCIPLES: { icon: LucideIcon; title: string; text: string }[] = [
@@ -36,7 +36,7 @@ export default function AboutPage() {
         how records are managed.
       </p>
 
-      <h2 className="mt-12 text-2xl font-extrabold">What it stands for</h2>
+      <h2 className="mt-12 text-2xl font-extrabold">Core principles</h2>
       <ul className="mt-6 space-y-5">
         {PRINCIPLES.map((item) => (
           <li key={item.title} className="flex gap-4">
@@ -50,16 +50,6 @@ export default function AboutPage() {
           </li>
         ))}
       </ul>
-
-      <h2 className="mt-12 text-2xl font-extrabold">About the data</h2>
-      <div className="mt-4 flex gap-3 rounded-2xl bg-amber-100 p-5">
-        <Info aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-soil-800" />
-        <p>
-          <strong className="font-semibold">This is a demo prototype.</strong> All projects, trees, people and records
-          are fictional and illustrative: not official, not verified, and not endorsed by any institution. Tree counts
-          marked &ldquo;reported&rdquo; come from the (fictional) organizers and are not independently checked.
-        </p>
-      </div>
 
       <h2 className="mt-12 text-2xl font-extrabold">How the climate assistant answers</h2>
       <p className="mt-4 text-stone-600">

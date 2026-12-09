@@ -2,7 +2,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Compass,
-  LayoutDashboard,
   Map,
   MessageCircleQuestion,
   QrCode,
@@ -24,7 +23,7 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <div className="relative z-10 mx-auto -mt-12 w-full max-w-6xl px-4 sm:-mt-16 sm:px-6">
+      <div className="relative z-10 mx-auto -mt-10 w-full max-w-6xl px-4 sm:-mt-14 sm:px-6">
         <Suspense fallback={<NumbersSkeleton />}>
           <LandingNumbers />
         </Suspense>
@@ -54,21 +53,21 @@ export default function HomePage() {
 
 function Hero() {
   return (
-    <section data-surface="dark" className="relative overflow-hidden bg-forest-950 text-white">
-      <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pt-14 pb-28 sm:px-6 sm:pt-20 sm:pb-32 lg:grid-cols-[1.15fr_1fr]">
+    <section data-surface="dark" className="relative overflow-hidden bg-gradient-to-b from-forest-950 to-forest-800/95 text-white">
+      <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pt-12 pb-20 sm:px-6 sm:pt-16 sm:pb-24 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
         <div>
-          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-sm font-medium text-mint-100">
+          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-sm font-medium text-mint-100 backdrop-blur-sm">
             <span aria-hidden="true" className="size-2 rounded-full bg-adey-400" />
             Ethiopia Green Opportunity Exchange
           </p>
-          <h1 className="mt-5 text-4xl font-extrabold text-white sm:text-6xl sm:leading-[1.05]">
+          <h1 className="mt-5 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl lg:leading-[1.06]">
             Every action leaves a <span className="text-adey-400">greener future.</span>
           </h1>
-          <p className="mt-6 max-w-xl text-lg text-mint-100">
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-mint-100 sm:text-lg">
             Discover environmental initiatives across Ethiopia, see how each one is progressing, and follow individual
             tagged trees from planting to today: climate action that is visible, accessible and traceable.
           </p>
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <ButtonLink href="/projects" variant="accent">
               Explore projects <ArrowRight aria-hidden="true" className="size-4" />
             </ButtonLink>
@@ -87,8 +86,15 @@ function Hero() {
 function HeroVisual() {
   return (
     <div className="relative hidden lg:block">
-      <div className="overflow-hidden rounded-[2rem] border border-white/10 shadow-2xl shadow-black/30">
-        <ProjectImage slug="egox-hero-landscape" category="reforestation" className="aspect-[4/3] w-full" sizes="(min-width: 1024px) 40vw, 1px" priority />
+      <div aria-hidden="true" className="pointer-events-none absolute -inset-4 rounded-[2.5rem] bg-leaf-500/15 blur-2xl" />
+      <div className="relative overflow-hidden rounded-3xl border border-white/15 shadow-2xl shadow-black/30">
+        <ProjectImage
+          slug="egox-hero-landscape"
+          category="reforestation"
+          className="aspect-[4/3] w-full"
+          sizes="(min-width: 1024px) 42vw, 1px"
+          priority
+        />
       </div>
     </div>
   );
@@ -152,7 +158,7 @@ function NumbersSkeleton() {
 
 type Feature = { n: string; href: string; icon: LucideIcon; title: string; text: string };
 
-const FEATURES: Record<"projects" | "map" | "trees" | "assistant" | "dashboard", Feature> = {
+const FEATURES: Record<"projects" | "map" | "trees" | "assistant", Feature> = {
   projects: {
     n: "01",
     href: "/projects",
@@ -181,21 +187,14 @@ const FEATURES: Record<"projects" | "map" | "trees" | "assistant" | "dashboard",
     title: "Ask the assistant",
     text: "Answers with sources, and honest when it doesn't know.",
   },
-  dashboard: {
-    n: "05",
-    href: "/dashboard",
-    icon: LayoutDashboard,
-    title: "Manage records (demo)",
-    text: "Add a monitoring check or change a project's status, and see it on the public pages straight away. One-click demo access.",
-  },
 };
 
-/** Bento grid of the five parts of E-GOX, so every feature is one click from the landing page. */
+/** Bento grid of the four public parts of E-GOX, so every feature is one click from the landing page. */
 function Features() {
-  const { projects, map, trees, assistant, dashboard } = FEATURES;
+  const { projects, map, trees, assistant } = FEATURES;
   return (
     <section aria-labelledby="features-heading" className="mx-auto w-full max-w-6xl px-4 pt-16 sm:px-6 sm:pt-24">
-      <SectionHeading id="features-heading" eyebrow="One platform" title="Five ways to see climate action" />
+      <SectionHeading id="features-heading" eyebrow="One platform" title="Four ways to see climate action" />
       <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <li className="md:col-span-2 lg:row-span-2">
           <FeatureTile feature={projects} tone="sage" large>
@@ -217,19 +216,17 @@ function Features() {
         <li>
           <FeatureTile feature={assistant} tone="white" />
         </li>
-        <li className="md:col-span-2 lg:col-span-4">
-          <FeatureTile feature={dashboard} tone="white" horizontal />
-        </li>
       </ul>
     </section>
   );
 }
 
 const TONE = {
-  sage: { tile: "bg-mint-100 border-transparent", icon: "bg-white text-forest-800", text: "text-stone-600", title: "text-ink-900" },
-  dark: { tile: "bg-forest-800 border-transparent text-white", icon: "bg-white/10 text-adey-400", text: "text-mint-100", title: "text-white" },
-  gold: { tile: "bg-amber-100 border-transparent", icon: "bg-white text-soil-800", text: "text-stone-600", title: "text-ink-900" },
+  sage: { tile: "bg-mint-100/80 border-mint-100", icon: "bg-white text-forest-800 shadow-xs", text: "text-stone-600", title: "text-ink-900" },
+  dark: { tile: "bg-forest-950 border-forest-800 text-white", icon: "bg-white/10 text-adey-400", text: "text-mint-100", title: "text-white" },
+  gold: { tile: "bg-adey-400/20 border-adey-400/30", icon: "bg-white text-soil-800 shadow-xs", text: "text-stone-600", title: "text-ink-900" },
   white: { tile: "bg-white border-stone-200", icon: "bg-mint-100 text-forest-800", text: "text-stone-600", title: "text-ink-900" },
+  soft: { tile: "bg-mint-50 border-stone-200", icon: "bg-white text-forest-800 shadow-xs", text: "text-stone-600", title: "text-ink-900" },
 };
 
 function FeatureTile({
@@ -338,7 +335,7 @@ function ClosingCta() {
     <section aria-labelledby="cta-heading" className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
       <div
         data-surface="dark"
-        className="relative overflow-hidden rounded-[2rem] bg-forest-800 px-6 py-12 text-white sm:px-12 sm:py-16"
+        className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-forest-950 to-forest-800 px-6 py-12 text-white shadow-xl sm:px-12 sm:py-16"
       >
         <div className="relative max-w-2xl">
           <h2 id="cta-heading" className="text-3xl font-extrabold text-white sm:text-4xl">

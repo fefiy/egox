@@ -79,3 +79,14 @@ export const getProjectDetail = cache(async (slug: string): Promise<ProjectDetai
     events: events.data as ActivityEvent[],
   };
 });
+
+export type MapProject = ProjectSummary & { lat: number; lng: number };
+
+export async function listMapProjects(): Promise<MapProject[]> {
+  const { data, error } = await createPublicClient()
+    .from("projects")
+    .select(`${SUMMARY_COLUMNS}, lat, lng`)
+    .order("name");
+  if (error) throw new Error(`Couldn't load projects: ${error.message}`);
+  return data as MapProject[];
+}

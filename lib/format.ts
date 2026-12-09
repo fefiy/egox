@@ -1,13 +1,13 @@
-const dateFormatter = new Intl.DateTimeFormat("en-GB", {
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/** "2025-07-12" → "12 Jul 2025". Dates are calendar days, so format in UTC to avoid off-by-one shifts. */
+/**
+ * "2025-07-08" → "8 Jul 2025". Built by hand rather than with Intl: en-GB output varies by
+ * runtime ("Sept" vs "Sep", "08" vs "8"), and the server and browser must render identical text.
+ * Dates are calendar days, so read them in UTC to avoid off-by-one shifts.
+ */
 export function formatDate(isoDate: string): string {
-  return dateFormatter.format(new Date(`${isoDate.slice(0, 10)}T00:00:00Z`));
+  const date = new Date(`${isoDate.slice(0, 10)}T00:00:00Z`);
+  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 }
 
 const numberFormatter = new Intl.NumberFormat("en-US");

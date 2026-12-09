@@ -1,7 +1,6 @@
 import {
   ArrowLeft,
   CalendarDays,
-  Info,
   MapPin,
   Settings2,
   Sprout,
@@ -206,12 +205,8 @@ function TreeProfileView({ tree }: { tree: TreeProfile }) {
 
       <div
         data-print-hide
-        className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-stone-200 pt-6"
+        className="mt-10 flex justify-end border-t border-stone-200 pt-6"
       >
-        <p className="flex items-start gap-2 text-sm text-stone-600">
-          <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          Demo data: an illustrative record, not an official or verified one.
-        </p>
         <Link
           href={`/dashboard/trees/${tree.code}`}
           className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-forest-600 hover:underline"

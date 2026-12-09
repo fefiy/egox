@@ -1,4 +1,4 @@
-import { MapPin, Sprout } from "lucide-react";
+import { ArrowUpRight, MapPin, QrCode, Sprout } from "lucide-react";
 import Link from "next/link";
 import { formatDate } from "@/lib/format";
 import type { TreeSummary } from "@/lib/types";
@@ -18,12 +18,14 @@ export function TreeCard({
   return (
     <Link
       href={`/trees/${tree.code}`}
-      className="flex h-full flex-col gap-3 rounded-2xl border border-stone-200 bg-white p-5 transition-shadow hover:border-forest-600 hover:shadow-md"
+      className="group flex h-full flex-col gap-3 rounded-2xl border border-stone-200 bg-white p-5 transition-all hover:border-forest-600 hover:shadow-md"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-stone-600">{tree.code}</p>
-          <h3 className="text-xl font-bold break-words">
+          <p className="inline-flex items-center gap-1 rounded-md bg-mint-50 px-2 py-0.5 font-mono text-xs font-semibold text-forest-800">
+            {tree.code}
+          </p>
+          <h3 className="mt-2 text-xl font-bold break-words">
             {tree.species_common}
           </h3>
           {tree.species_scientific && (
@@ -57,6 +59,18 @@ export function TreeCard({
           <span className="break-words">{tree.location_name}</span>
         </li>
       </ul>
+      <div className="flex items-center justify-between border-t border-stone-200/70 pt-3 text-xs font-semibold text-forest-600">
+        <span className="inline-flex items-center gap-1.5 text-stone-600">
+          <QrCode aria-hidden="true" className="size-3.5" /> QR profile
+        </span>
+        <span className="inline-flex items-center gap-1 group-hover:underline">
+          View tree{" "}
+          <ArrowUpRight
+            aria-hidden="true"
+            className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          />
+        </span>
+      </div>
     </Link>
   );
 }

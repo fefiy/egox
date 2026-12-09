@@ -1,16 +1,15 @@
-import { Info } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { healthLabel } from "@/components/trees/HealthBadge";
 import { TreeCard } from "@/components/trees/TreeCard";
-import { TreeCodeForm } from "@/components/trees/TreeCodeForm";
+import { TreeProjectFilter } from "@/components/trees/TreeProjectFilter";
 import { listTrees } from "@/lib/trees";
 import { TREE_HEALTH_VALUES, type TreeHealth } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Tagged trees",
-  description: "Every QR-tagged tree with its latest observed health. Demo data.",
+  description: "Every QR-tagged tree with its latest observed health.",
 };
 
 export default function TreesPage({ searchParams }: PageProps<"/trees">) {
@@ -24,53 +23,35 @@ export default function TreesPage({ searchParams }: PageProps<"/trees">) {
         </p>
       </header>
 
-      <section
-        aria-labelledby="find-heading"
-        className="mt-8 rounded-2xl bg-mint-50 p-5 sm:p-6"
-      >
-        <h2 id="find-heading" className="sr-only">
-          Find a tree
-        </h2>
-        <Suspense fallback={<TreeCodeForm />}>
-          <TreeSearch />
-        </Suspense>
-      </section>
-
       <Suspense fallback={<TreeGridSkeleton />}>
         <TreeResults searchParams={searchParams} />
       </Suspense>
-
-      <p className="mt-10 flex items-start gap-2 text-sm text-stone-600">
-        <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-        Demo data: illustrative records, not official or verified ones.
-      </p>
     </div>
   );
 }
 
-/** The tree search, with every tagged tree as a searchable option. */
-async function TreeSearch() {
-  const trees = await listTrees();
-  return (
-    <TreeCodeForm
-      trees={trees.map((t) => ({
-        value: t.code,
-        label: `${t.code} · ${t.species_common}`,
-        hint: [t.species_scientific, t.location_name, t.project_name].filter(Boolean).join(" · "),
-      }))}
-    />
-  );
+function treesHref(health: TreeHealth | null, project: string | null) {
+  const params = new URLSearchParams();
+  if (health) params.set("health", health);
+  if (project) params.set("project", project);
+  const query = params.toString();
+  return query ? `/trees?${query}` : "/trees";
 }
 
 async function TreeResults({ searchParams }: { searchParams: PageProps<"/trees">["searchParams"] }) {
   const params = await searchParams;
-  const requested = typeof params.health === "string" ? params.health : undefined;
+  const requestedHealth = typeof params.health === "string" ? params.health : undefined;
+  const requestedProject = typeof params.project === "string" ? params.project : undefined;
   // Unknown values (typos, old links) fall back to showing every tree.
-  const health = TREE_HEALTH_VALUES.includes(requested as TreeHealth) ? (requested as TreeHealth) : null;
+  const health = TREE_HEALTH_VALUES.includes(requestedHealth as TreeHealth) ? (requestedHealth as TreeHealth) : null;
 
   const trees = await listTrees();
-  const visible = health ? trees.filter((t) => t.latest?.health === health) : trees;
-  const countFor = (value: TreeHealth) => trees.filter((t) => t.latest?.health === value).length;
+  const projectNames = Array.from(new Set(trees.map((t) => t.project_name))).sort((a, b) => a.localeCompare(b));
+  const project = requestedProject && projectNames.includes(requestedProject) ? requestedProject : null;
+
+  const byProject = project ? trees.filter((t) => t.project_name === project) : trees;
+  const visible = health ? byProject.filter((t) => t.latest?.health === health) : byProject;
+  const countFor = (value: TreeHealth) => byProject.filter((t) => t.latest?.health === value).length;
 
   return (
     <section aria-labelledby="results-heading" className="mt-10">
@@ -78,24 +59,30 @@ async function TreeResults({ searchParams }: { searchParams: PageProps<"/trees">
         Trees
       </h2>
 
-      <nav aria-label="Filter by latest health">
-        <ul className="flex flex-wrap gap-2">
-          <FilterChip href="/trees" active={health === null} label="All" count={trees.length} />
-          {TREE_HEALTH_VALUES.map((value) => (
-            <FilterChip
-              key={value}
-              href={`/trees?health=${value}`}
-              active={health === value}
-              label={healthLabel(value)}
-              count={countFor(value)}
-            />
-          ))}
-        </ul>
-      </nav>
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <nav aria-label="Filter by latest health">
+          <ul className="flex flex-wrap gap-2">
+            <FilterChip href={treesHref(null, project)} active={health === null} label="All" count={byProject.length} />
+            {TREE_HEALTH_VALUES.map((value) => (
+              <FilterChip
+                key={value}
+                href={treesHref(value, project)}
+                active={health === value}
+                label={healthLabel(value)}
+                count={countFor(value)}
+              />
+            ))}
+          </ul>
+        </nav>
+
+        <TreeProjectFilter projects={projectNames} selected={project} health={health} />
+      </div>
 
       <p role="status" className="mt-4 text-sm text-stone-600">
-        {health
-          ? `${visible.length} of ${trees.length} trees ${visible.length === 1 ? "is" : "are"} currently ${healthLabel(health).toLowerCase()}.`
+        {health || project
+          ? `Showing ${visible.length} of ${trees.length} tagged trees${project ? ` in ${project}` : ""}${
+              health ? ` (${healthLabel(health).toLowerCase()})` : ""
+            }.`
           : `${trees.length} tagged trees.`}
       </p>
 
@@ -135,7 +122,7 @@ function FilterChip({ href, active, label, count }: { href: string; active: bool
         }`}
       >
         {label}
-        <span className={active ? "text-mint-100" : "text-stone-600"}>{count}</span>
+        <span className={`tabular-nums ${active ? "text-mint-100" : "text-stone-600"}`}>{count}</span>
       </Link>
     </li>
   );

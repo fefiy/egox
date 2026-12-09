@@ -4,7 +4,7 @@ import { Logo } from "./Logo";
 
 export function Footer() {
   return (
-    <footer className="mt-auto bg-forest-950 text-mint-100">
+    <footer data-surface="dark" className="mt-auto bg-forest-950 text-mint-100">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[2fr_1fr]">
         <div className="space-y-3">
           <Logo tone="light" />

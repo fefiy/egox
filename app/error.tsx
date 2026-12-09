@@ -2,10 +2,20 @@
 
 import { RotateCw, TriangleAlert } from "lucide-react";
 import { useEffect } from "react";
-import { ButtonLink, buttonBase, buttonStyles } from "@/components/ui/ButtonLink";
+import {
+  ButtonLink,
+  buttonBase,
+  buttonStyles,
+} from "@/components/ui/ButtonLink";
 import { StatePanel } from "@/components/ui/StatePanel";
 
-export default function ErrorPage({ error, retry }: { error: unknown; retry: () => void }) {
+export default function ErrorPage({
+  error,
+  retry,
+}: {
+  error: unknown;
+  retry: () => void;
+}) {
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -18,7 +28,11 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
       description="We couldn't load this page. This is usually temporary: check your connection and try again."
       actions={
         <>
-          <button type="button" onClick={() => retry()} className={`${buttonBase} ${buttonStyles.primary}`}>
+          <button
+            type="button"
+            onClick={() => retry()}
+            className={`${buttonBase} ${buttonStyles.primary}`}
+          >
             <RotateCw aria-hidden="true" className="size-4" /> Try again
           </button>
           <ButtonLink href="/" variant="secondary">

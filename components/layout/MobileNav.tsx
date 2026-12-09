@@ -41,7 +41,7 @@ export function MobileNav() {
         id="mobile-nav"
         aria-label="Main"
         hidden={!open}
-        className="absolute inset-x-0 top-full border-b border-stone-200 bg-white px-4 pt-2 pb-4 shadow-sm"
+        className="absolute inset-x-0 top-full border-b border-stone-200 bg-cream-50 px-4 pt-2 pb-4 shadow-sm"
       >
         <NavLinks layout="stack" onNavigate={() => setOpen(false)} />
       </nav>

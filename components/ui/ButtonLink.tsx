@@ -5,15 +5,15 @@ export type ButtonVariant = "primary" | "accent" | "secondary" | "inverse";
 
 /** Shared button look, so <Button> and <ButtonLink> stay visually identical. */
 export const buttonStyles: Record<ButtonVariant, string> = {
-  primary: "bg-forest-600 text-white hover:bg-forest-800",
+  primary: "bg-forest-800 text-white shadow-sm hover:bg-forest-600",
   /** For dark backgrounds (hero): yellow with dark text. */
   accent: "bg-adey-400 text-ink-900 hover:brightness-95",
-  secondary: "border border-forest-600 text-forest-600 hover:bg-mint-50",
-  inverse: "border border-white/60 text-white hover:bg-white/10",
+  secondary: "border border-stone-200 bg-white text-forest-800 hover:border-forest-600 hover:bg-mint-50",
+  inverse: "border border-white/40 text-white hover:bg-white/10",
 };
 
 export const buttonBase =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-2.5 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60";
 
 type ButtonLinkProps = ComponentProps<typeof Link> & { variant?: ButtonVariant };
 

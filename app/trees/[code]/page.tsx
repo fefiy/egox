@@ -1,4 +1,12 @@
-import { ArrowLeft, CalendarDays, Info, MapPin, Settings2, Sprout, UserRound } from "lucide-react";
+import {
+  ArrowLeft,
+  CalendarDays,
+  Info,
+  MapPin,
+  Settings2,
+  Sprout,
+  UserRound,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -15,7 +23,9 @@ import { normalizeTreeCode } from "@/lib/tree-code";
 import { getTreeProfile } from "@/lib/trees";
 import type { MonitoringCheck, TreeProfile } from "@/lib/types";
 
-export async function generateMetadata({ params }: PageProps<"/trees/[code]">): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps<"/trees/[code]">): Promise<Metadata> {
   const { code } = await params;
   const normalized = normalizeTreeCode(decodeURIComponent(code));
   return { title: normalized ? `Tree ${normalized}` : "Tree not found" };
@@ -33,7 +43,11 @@ export default function TreePage({ params }: PageProps<"/trees/[code]">) {
   );
 }
 
-async function TreeProfileContent({ params }: { params: PageProps<"/trees/[code]">["params"] }) {
+async function TreeProfileContent({
+  params,
+}: {
+  params: PageProps<"/trees/[code]">["params"];
+}) {
   const { code: rawCode } = await params;
   const decoded = decodeURIComponent(rawCode);
   const code = normalizeTreeCode(decoded);
@@ -67,29 +81,44 @@ function TreeProfileView({ tree }: { tree: TreeProfile }) {
             <p className="text-sm font-semibold text-stone-600">
               Tagged tree · <span className="text-forest-800">{tree.code}</span>
             </p>
-            <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">{tree.species_common}</h1>
-            {tree.species_scientific && <p className="text-lg text-stone-600 italic">{tree.species_scientific}</p>}
+            <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">
+              {tree.species_common}
+            </h1>
+            {tree.species_scientific && (
+              <p className="text-lg text-stone-600 italic">
+                {tree.species_scientific}
+              </p>
+            )}
 
             <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
               {latest ? (
                 <>
                   <HealthBadge health={latest.health} size="lg" />
-                  <span className="text-stone-600">checked {formatDate(latest.checked_on)}</span>
+                  <span className="text-stone-600">
+                    checked {formatDate(latest.checked_on)}
+                  </span>
                 </>
               ) : (
-                <span className="text-stone-600">No health checks recorded yet.</span>
+                <span className="text-stone-600">
+                  No health checks recorded yet.
+                </span>
               )}
             </div>
             <p className="mt-2 text-sm text-stone-600">
-              {TREE_STATUS_LABEL[tree.status]} · planted {formatDate(tree.planted_on)}
+              {TREE_STATUS_LABEL[tree.status]} · planted{" "}
+              {formatDate(tree.planted_on)}
             </p>
 
             {latest?.note && (
               <blockquote className="mt-5 rounded-2xl bg-mint-50 p-4">
-                <p className="text-sm font-semibold text-forest-800">Latest observation</p>
+                <p className="text-sm font-semibold text-forest-800">
+                  Latest observation
+                </p>
                 <p className="mt-1">“{latest.note}”</p>
                 {latest.recorded_by && (
-                  <footer className="mt-1 text-sm text-stone-600">{latest.recorded_by} (fictional)</footer>
+                  <footer className="mt-1 text-sm text-stone-600">
+                    {latest.recorded_by} (fictional)
+                  </footer>
                 )}
               </blockquote>
             )}
@@ -101,12 +130,19 @@ function TreeProfileView({ tree }: { tree: TreeProfile }) {
               Tree details
             </h2>
             <dl className="divide-y divide-stone-200 rounded-2xl border border-stone-200">
-              <Fact icon={<MapPin className="size-5" />} label="Location" value={tree.location_name} />
+              <Fact
+                icon={<MapPin className="size-5" />}
+                label="Location"
+                value={tree.location_name}
+              />
               <Fact
                 icon={<Sprout className="size-5" />}
                 label="Project"
                 value={
-                  <Link href={`/projects/${tree.project.slug}`} className="text-forest-600 underline underline-offset-4">
+                  <Link
+                    href={`/projects/${tree.project.slug}`}
+                    className="inline-flex min-h-11 items-center text-forest-600 underline underline-offset-4"
+                  >
                     {tree.project.name}
                   </Link>
                 }
@@ -116,11 +152,18 @@ function TreeProfileView({ tree }: { tree: TreeProfile }) {
                 label="Planted by"
                 value={
                   <>
-                    {tree.contributor} <span className="text-stone-600">(fictional contributor)</span>
+                    {tree.contributor}{" "}
+                    <span className="text-stone-600">
+                      (fictional contributor)
+                    </span>
                   </>
                 }
               />
-              <Fact icon={<CalendarDays className="size-5" />} label="Planted on" value={formatDate(tree.planted_on)} />
+              <Fact
+                icon={<CalendarDays className="size-5" />}
+                label="Planted on"
+                value={formatDate(tree.planted_on)}
+              />
             </dl>
           </section>
 
@@ -144,7 +187,9 @@ function TreeProfileView({ tree }: { tree: TreeProfile }) {
             {tree.checks.length > 0 ? (
               <MonitoringHistory checks={tree.checks} />
             ) : (
-              <p className="mt-3 text-stone-600">No checks have been recorded for this tree yet.</p>
+              <p className="mt-3 text-stone-600">
+                No checks have been recorded for this tree yet.
+              </p>
             )}
           </section>
         </article>
@@ -159,7 +204,10 @@ function TreeProfileView({ tree }: { tree: TreeProfile }) {
         </aside>
       </div>
 
-      <div data-print-hide className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-stone-200 pt-6">
+      <div
+        data-print-hide
+        className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-stone-200 pt-6"
+      >
         <p className="flex items-start gap-2 text-sm text-stone-600">
           <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           Demo data: an illustrative record, not an official or verified one.
@@ -175,7 +223,15 @@ function TreeProfileView({ tree }: { tree: TreeProfile }) {
   );
 }
 
-function Fact({ icon, label, value }: { icon: ReactNode; label: string; value: ReactNode }) {
+function Fact({
+  icon,
+  label,
+  value,
+}: {
+  icon: ReactNode;
+  label: string;
+  value: ReactNode;
+}) {
   return (
     <div className="flex gap-3 p-4">
       <span aria-hidden="true" className="mt-0.5 text-forest-600">
@@ -194,16 +250,25 @@ function MonitoringHistory({ checks }: { checks: MonitoringCheck[] }) {
     <ol className="mt-4 space-y-4 border-l-2 border-mint-100 pl-5">
       {checks.map((check) => (
         <li key={check.id} className="relative">
-          <span aria-hidden="true" className="absolute top-1.5 -left-[27px] size-3 rounded-full bg-leaf-500 ring-4 ring-white" />
+          <span
+            aria-hidden="true"
+            className="absolute top-1.5 -left-[27px] size-3 rounded-full bg-leaf-500 ring-4 ring-white"
+          />
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <time dateTime={check.checked_on} className="font-semibold">
               {formatDate(check.checked_on)}
             </time>
             <HealthBadge health={check.health} />
-            {check.height_cm !== null && <span className="text-stone-600">{check.height_cm} cm tall</span>}
+            {check.height_cm !== null && (
+              <span className="text-stone-600">{check.height_cm} cm tall</span>
+            )}
           </div>
           {check.note && <p className="mt-1">{check.note}</p>}
-          {check.recorded_by && <p className="text-sm text-stone-600">Recorded by {check.recorded_by}</p>}
+          {check.recorded_by && (
+            <p className="text-sm text-stone-600">
+              Recorded by {check.recorded_by}
+            </p>
+          )}
         </li>
       ))}
     </ol>
@@ -217,8 +282,9 @@ function TreeNotFound({ code }: { code: string }) {
       title="We couldn't find that tree"
       description={
         <>
-          No tagged tree has the code <strong className="break-all text-ink-900">{code}</strong>. Check the code
-          printed under the QR code and try again.
+          No tagged tree has the code{" "}
+          <strong className="break-all text-ink-900">{code}</strong>. Check the
+          code printed under the QR code and try again.
         </>
       }
       actions={
@@ -235,7 +301,10 @@ function TreeNotFound({ code }: { code: string }) {
 
 function TreeProfileSkeleton() {
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12" aria-busy="true">
+    <div
+      className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12"
+      aria-busy="true"
+    >
       <p role="status" className="sr-only">
         Loading tree profile…
       </p>

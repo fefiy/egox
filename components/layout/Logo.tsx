@@ -7,7 +7,7 @@ type LogoProps = {
 
 /** E-GOX mark: a leaf inside tree growth rings, plus the wordmark. */
 export function Logo({ tone = "dark" }: LogoProps) {
-  const ring = tone === "dark" ? "#14704f" : "#ddefe5";
+  const ring = tone === "dark" ? "#2c6a48" : "#e9f1e7";
   const text = tone === "dark" ? "text-forest-800" : "text-white";
 
   return (
@@ -21,7 +21,7 @@ export function Logo({ tone = "dark" }: LogoProps) {
         <path
           d="M16 23c-4-2-6-5.5-5-10 4.5-.5 8 1.5 9.5 5.5M16 23c.5-4 2-7.5 5-9.5"
           fill="none"
-          stroke="#2e9e6a"
+          stroke="#3d8056"
           strokeWidth="2"
           strokeLinecap="round"
         />

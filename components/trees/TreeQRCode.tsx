@@ -20,7 +20,7 @@ export async function TreeQRCode({ code }: TreeQRCodeProps) {
     type: "svg",
     errorCorrectionLevel: "M",
     margin: 1,
-    color: { dark: "#0b2e24", light: "#ffffff" },
+    color: { dark: "#123f2c", light: "#ffffff" },
   });
 
   return (

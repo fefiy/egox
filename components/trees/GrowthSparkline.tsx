@@ -62,7 +62,7 @@ export function GrowthSparkline({ checks }: GrowthSparklineProps) {
         {/* Gridlines + y labels at 0, half and top. */}
         {[0, topH / 2, topH].map((h) => (
           <g key={h}>
-            <line x1={pad.left} x2={width - pad.right} y1={y(h)} y2={y(h)} stroke="#dde3e0" strokeWidth="1" />
+            <line x1={pad.left} x2={width - pad.right} y1={y(h)} y2={y(h)} stroke="#dce5df" strokeWidth="1" />
             <text x={pad.left - 8} y={y(h) + 4} textAnchor="end" fontSize="11" fill="currentColor">
               {h} cm
             </text>
@@ -75,9 +75,9 @@ export function GrowthSparkline({ checks }: GrowthSparklineProps) {
           {formatMonthYear(points[points.length - 1].checked_on)}
         </text>
 
-        <path d={path} fill="none" stroke="#2e9e6a" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={path} fill="none" stroke="#3d8056" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
         {coords.map((c) => (
-          <circle key={c.checked_on} cx={c.cx} cy={c.cy} r="4" fill="#14704f" stroke="#ffffff" strokeWidth="2" />
+          <circle key={c.checked_on} cx={c.cx} cy={c.cy} r="4" fill="#2c6a48" stroke="#ffffff" strokeWidth="2" />
         ))}
       </svg>
       <figcaption id={summaryId} className="mt-2 text-sm text-stone-600">

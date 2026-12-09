@@ -1,18 +1,27 @@
 @import "tailwindcss";
 
 /*
- * E-GOX design tokens (see PLAN.md §3).
- * Contrast notes: white on forest-600 ≈ 6:1; stone-600 on white ≈ 5.8:1.
- * leaf-500 is decoration only (fills, icons) — never a background for small white text.
+ * E-GOX design tokens: "Eco-Tech Minimalism". Forest green, sage and warm cream, earth-gold accent.
+ * Token names are kept from the first palette so every component picks up the new values.
+ * Contrast notes: white on forest-600 ≈ 6.6:1; earth gold on forest-950 ≈ 5.3:1;
+ * stone-600 on cream ≈ 5.4:1. leaf-500 is decoration only, never a background for small white text.
  */
 @theme {
-  --color-forest-950: #0b2e24;
-  --color-forest-800: #0f4a3a;
-  --color-forest-600: #14704f;
-  --color-leaf-500: #2e9e6a;
-  --color-mint-100: #ddefe5;
-  --color-mint-50: #f1f8f4;
-  --color-adey-400: #f2b630;
+  /* Dark sections: a touch deeper than Forest so gold text keeps AA contrast. */
+  --color-forest-950: #123f2c;
+  /* Forest */
+  --color-forest-800: #174d36;
+  /* Primary actions and links */
+  --color-forest-600: #2c6a48;
+  /* Leaf */
+  --color-leaf-500: #3d8056;
+  /* Sage */
+  --color-mint-100: #e9f1e7;
+  --color-mint-50: #f2f6f0;
+  /* Cream: the page background */
+  --color-cream-50: #f8f8f2;
+  /* Earth gold */
+  --color-adey-400: #d9a441;
   --color-soil-600: #a8572f;
   --color-soil-100: #f6e4da;
   --color-soil-800: #7a3d1f;
@@ -22,12 +31,14 @@
   --color-olive-100: #eaf0dc;
   --color-amber-500: #d99a1e;
   --color-amber-100: #fbefd5;
-  --color-ink-900: #14211c;
-  --color-stone-600: #5a6862;
-  --color-stone-200: #dde3e0;
+  /* Charcoal */
+  --color-ink-900: #26352d;
+  --color-stone-600: #56645c;
+  /* Border */
+  --color-stone-200: #dce5df;
   --color-danger-700: #b42318;
 
-  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -37,13 +48,14 @@
   }
 
   body {
-    @apply bg-white font-sans text-ink-900;
+    @apply bg-cream-50 font-sans text-ink-900;
   }
 
   h1,
   h2,
   h3 {
-    @apply font-display text-forest-800;
+    @apply font-display text-ink-900;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
@@ -51,6 +63,25 @@
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-forest-600;
   }
+
+  /* On dark surfaces (hero, numbers band, footer) the green ring disappears: use white. */
+  [data-surface="dark"] :focus-visible {
+    @apply outline-white;
+  }
+}
+
+/* Mute the busy OSM colours so the category-coloured project markers stand out. */
+.egox-tiles {
+  filter: saturate(0.45) brightness(1.04) contrast(0.95);
+}
+
+/* Leaflet's zoom buttons are 30px; make them 44px touch targets. */
+/* Extra class in the selector: leaflet.css loads later with the same specificity. */
+.leaflet-container .leaflet-control-zoom.leaflet-bar a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+  font-size: 22px;
 }
 
 @media (prefers-reduced-motion: reduce) {

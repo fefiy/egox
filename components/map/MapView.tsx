@@ -41,6 +41,7 @@ export default function MapView({ projects, selectedSlug, onSelect, onTilesFaile
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        className="egox-tiles"
         eventHandlers={{ tileerror: onTilesFailed }}
       />
       {projects.map((p) => {
@@ -64,10 +65,31 @@ export default function MapView({ projects, selectedSlug, onSelect, onTilesFaile
           </CircleMarker>
         );
       })}
+      <FitToProjects projects={projects} active={!selected} />
       <FlyToSelected target={selected ? [selected.lat, selected.lng] : null} />
       <KeepSizeInSync />
     </MapContainer>
   );
+}
+
+/**
+ * Frame the visible projects (on load and whenever the category filter changes), with padding so
+ * edge markers are never clipped, instead of a fixed centre that shows half of the Horn of Africa.
+ */
+function FitToProjects({ projects, active }: { projects: MapProject[]; active: boolean }) {
+  const map = useMap();
+  const key = projects.map((p) => p.slug).join(",");
+  useEffect(() => {
+    if (!active || projects.length === 0) return;
+    map.invalidateSize({ pan: false });
+    const size = map.getSize();
+    if (size.x === 0 || size.y === 0) return;
+    const bounds = projects.map((p) => [p.lat, p.lng] as [number, number]);
+    map.fitBounds(bounds, { padding: [48, 48], maxZoom: 8, animate: false });
+    // Re-run only when the set of visible projects changes, not on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, key, active]);
+  return null;
 }
 
 function FlyToSelected({ target }: { target: [number, number] | null }) {

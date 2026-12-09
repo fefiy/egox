@@ -42,8 +42,8 @@ function NavLinkList({ layout, onNavigate, pathname }: NavLinksProps & { pathnam
               href={item.href}
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
-              className={`flex min-h-11 items-center rounded-lg px-3 font-medium transition-colors hover:bg-mint-50 hover:text-forest-800 ${
-                active ? "text-forest-800 underline decoration-2 underline-offset-8" : "text-stone-600"
+              className={`flex min-h-11 items-center rounded-full px-4 font-medium transition-colors hover:bg-mint-100 hover:text-forest-800 ${
+                active ? "bg-mint-100 font-semibold text-forest-800 underline decoration-leaf-500 decoration-2 underline-offset-[6px]" : "text-stone-600"
               } ${isRow ? "" : "text-lg"}`}
             >
               {item.label}
@@ -56,7 +56,7 @@ function NavLinkList({ layout, onNavigate, pathname }: NavLinksProps & { pathnam
           href={DASHBOARD_NAV.href}
           onClick={onNavigate}
           aria-current={isActive(DASHBOARD_NAV.href) ? "page" : undefined}
-          className={`flex min-h-11 items-center justify-center rounded-lg border border-forest-600 px-4 font-semibold text-forest-600 transition-colors hover:bg-forest-600 hover:text-white ${
+          className={`flex min-h-11 items-center justify-center rounded-full bg-forest-800 px-5 font-semibold text-white transition-colors hover:bg-forest-600 ${
             isRow ? "" : "text-lg"
           }`}
         >

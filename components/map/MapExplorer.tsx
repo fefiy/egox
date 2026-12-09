@@ -58,36 +58,40 @@ export function MapExplorer({ projects, initialSlug }: Props) {
 
   return (
     <div className="mt-6">
-      <div role="group" aria-label="Filter by category" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-        <button
-          type="button"
-          aria-pressed={chosen.size === 0}
-          onClick={() => setChosen(new Set())}
-          className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm font-semibold transition-colors ${
-            chosen.size === 0 ? "border-forest-600 bg-forest-600 text-white" : "border-stone-200 bg-white text-ink-900 hover:border-forest-600"
-          }`}
-        >
-          All
-        </button>
-        {categories.map((c) => {
-          const { icon: Icon, hex } = CATEGORY_STYLE[c];
-          const on = chosen.has(c);
-          return (
-            <button
-              key={c}
-              type="button"
-              aria-pressed={on}
-              onClick={() => toggleCategory(c)}
-              className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors ${
-                on ? "border-forest-600 bg-forest-600 text-white" : "border-stone-200 bg-white text-ink-900 hover:border-forest-600"
-              }`}
-            >
-              <span aria-hidden="true" className="size-3 rounded-full ring-2 ring-white" style={{ background: hex }} />
-              <Icon aria-hidden="true" className="size-4" />
-              {CATEGORY_LABEL[c]}
-            </button>
-          );
-        })}
+      {/* Phones: the chips scroll sideways; a fade on the right edge shows there is more. */}
+      <div className="relative -mx-4 sm:mx-0">
+        <div role="group" aria-label="Filter by category" className="flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
+          <button
+            type="button"
+            aria-pressed={chosen.size === 0}
+            onClick={() => setChosen(new Set())}
+            className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm font-semibold transition-colors ${
+              chosen.size === 0 ? "border-forest-600 bg-forest-600 text-white" : "border-stone-200 bg-white text-ink-900 hover:border-forest-600"
+            }`}
+          >
+            All
+          </button>
+          {categories.map((c) => {
+            const { icon: Icon, hex } = CATEGORY_STYLE[c];
+            const on = chosen.has(c);
+            return (
+              <button
+                key={c}
+                type="button"
+                aria-pressed={on}
+                onClick={() => toggleCategory(c)}
+                className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors ${
+                  on ? "border-forest-600 bg-forest-600 text-white" : "border-stone-200 bg-white text-ink-900 hover:border-forest-600"
+                }`}
+              >
+                <span aria-hidden="true" className="size-3 rounded-full ring-2 ring-white" style={{ background: hex }} />
+                <Icon aria-hidden="true" className="size-4" />
+                {CATEGORY_LABEL[c]}
+              </button>
+            );
+          })}
+        </div>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-white sm:hidden" />
       </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
@@ -102,7 +106,7 @@ export function MapExplorer({ projects, initialSlug }: Props) {
               type="button"
               aria-pressed={view === v}
               onClick={() => setView(v)}
-              className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-4 text-sm font-semibold ${
+              className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg px-4 text-sm font-semibold ${
                 view === v ? "bg-forest-600 text-white" : "text-ink-900"
               }`}
             >
@@ -118,7 +122,7 @@ export function MapExplorer({ projects, initialSlug }: Props) {
           <h2 id="map-list-heading" className="sr-only">
             Projects on the map
           </h2>
-          <ul className="space-y-2 lg:h-[70vh] lg:overflow-y-auto lg:pr-1">
+          <ul className="space-y-2 lg:h-[max(28rem,calc(100dvh-23rem))] lg:overflow-y-auto lg:pr-1">
             {visible.map((p) => {
               const isSelected = p.slug === selected?.slug;
               return (
@@ -153,7 +157,7 @@ export function MapExplorer({ projects, initialSlug }: Props) {
 
         <section
           aria-label="Map of projects"
-          className={`${view === "map" ? "" : "max-lg:invisible max-lg:absolute max-lg:inset-x-0 max-lg:top-0"} relative isolate h-[60vh] overflow-hidden rounded-2xl border border-stone-200 lg:block lg:h-[70vh]`}
+          className={`${view === "map" ? "" : "max-lg:invisible max-lg:absolute max-lg:inset-x-0 max-lg:top-0"} relative isolate h-[60vh] overflow-hidden rounded-2xl border border-stone-200 lg:block lg:h-[max(28rem,calc(100dvh-23rem))]`}
         >
           <MapView
             projects={visible}

@@ -17,12 +17,21 @@ export default function NewProjectPage() {
   return (
     <div className="mx-auto w-full max-w-3xl">
       <DashboardHeader title="New project">
-        <Link href="/dashboard/projects" className="mb-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-forest-600 hover:underline">
+        <Link
+          href="/dashboard/projects"
+          className="mb-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-forest-600 hover:underline"
+        >
           <ArrowLeft aria-hidden="true" className="size-4" /> All projects
         </Link>
       </DashboardHeader>
       <div className="mt-8">
-        <Suspense fallback={<p role="status" className="text-stone-600">Loading form…</p>}>
+        <Suspense
+          fallback={
+            <p role="status" className="text-stone-600">
+              Loading form…
+            </p>
+          }
+        >
           <NewProjectForm />
         </Suspense>
       </div>
@@ -32,5 +41,12 @@ export default function NewProjectPage() {
 
 async function NewProjectForm() {
   await connection(); // the request id below must be unique per visit, never prerendered
-  return <ProjectForm mode="create" action={createProject} initial={EMPTY_PROJECT_VALUES} requestId={crypto.randomUUID()} />;
+  return (
+    <ProjectForm
+      mode="create"
+      action={createProject}
+      initial={EMPTY_PROJECT_VALUES}
+      requestId={crypto.randomUUID()}
+    />
+  );
 }

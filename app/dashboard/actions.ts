@@ -5,7 +5,12 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { PROJECT_STATUS_VALUES, TREE_STATUS_VALUES } from "@/lib/constants";
-import { DEMO_COOKIE, DEMO_COOKIE_VALUE, DEMO_PASSCODE, safeDashboardPath } from "@/lib/demo-access";
+import {
+  DEMO_COOKIE,
+  DEMO_COOKIE_VALUE,
+  DEMO_PASSCODE,
+  safeDashboardPath,
+} from "@/lib/demo-access";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { TREE_HEALTH_VALUES } from "@/lib/types";
 
@@ -25,7 +30,10 @@ async function hasDemoAccess(): Promise<boolean> {
 
 export type DemoAccessState = { error: string | null };
 
-export async function enterDemo(_prev: DemoAccessState, formData: FormData): Promise<DemoAccessState> {
+export async function enterDemo(
+  _prev: DemoAccessState,
+  formData: FormData,
+): Promise<DemoAccessState> {
   if (String(formData.get("passcode") ?? "").trim() !== DEMO_PASSCODE) {
     return { error: `That passcode isn't right. Use ${DEMO_PASSCODE}.` };
   }
@@ -80,15 +88,29 @@ export type CheckFormValues = {
 
 export type CheckFormState =
   | { status: "idle" }
-  | { status: "error"; message: string; fieldErrors: Partial<Record<keyof CheckFormValues, string>>; values: CheckFormValues }
+  | {
+      status: "error";
+      message: string;
+      fieldErrors: Partial<Record<keyof CheckFormValues, string>>;
+      values: CheckFormValues;
+    }
   | { status: "success"; message: string };
 
-export async function addMonitoringCheck(_prev: CheckFormState, formData: FormData): Promise<CheckFormState> {
+export async function addMonitoringCheck(
+  _prev: CheckFormState,
+  formData: FormData,
+): Promise<CheckFormState> {
   const raw = Object.fromEntries(
-    ["tree_id", "code", "request_id", "checked_on", "height_cm", "health", "note", "recorded_by"].map((k) => [
-      k,
-      String(formData.get(k) ?? ""),
-    ]),
+    [
+      "tree_id",
+      "code",
+      "request_id",
+      "checked_on",
+      "height_cm",
+      "health",
+      "note",
+      "recorded_by",
+    ].map((k) => [k, String(formData.get(k) ?? "")]),
   );
   const values: CheckFormValues = {
     checked_on: raw.checked_on,
@@ -99,7 +121,12 @@ export async function addMonitoringCheck(_prev: CheckFormState, formData: FormDa
   };
 
   if (!(await hasDemoAccess())) {
-    return { status: "error", message: "Your demo access has expired. Reload the page to enter again.", fieldErrors: {}, values };
+    return {
+      status: "error",
+      message: "Your demo access has expired. Reload the page to enter again.",
+      fieldErrors: {},
+      values,
+    };
   }
 
   const parsed = checkSchema.safeParse(raw);
@@ -109,22 +136,36 @@ export async function addMonitoringCheck(_prev: CheckFormState, formData: FormDa
       const key = issue.path[0] as keyof CheckFormValues;
       if (key in values && !fieldErrors[key]) fieldErrors[key] = issue.message;
     }
-    return { status: "error", message: "Check the highlighted fields.", fieldErrors, values };
+    return {
+      status: "error",
+      message: "Check the highlighted fields.",
+      fieldErrors,
+      values,
+    };
   }
 
   const input = parsed.data;
-  const { data, error } = await createAdminClient().rpc("add_monitoring_check", {
-    p_tree_id: input.tree_id,
-    p_checked_on: input.checked_on,
-    p_height_cm: input.height_cm,
-    p_health: input.health,
-    p_note: input.note,
-    p_recorded_by: input.recorded_by,
-    p_request_id: input.request_id,
-  });
+  const { data, error } = await createAdminClient().rpc(
+    "add_monitoring_check",
+    {
+      p_tree_id: input.tree_id,
+      p_checked_on: input.checked_on,
+      p_height_cm: input.height_cm,
+      p_health: input.health,
+      p_note: input.note,
+      p_recorded_by: input.recorded_by,
+      p_request_id: input.request_id,
+    },
+  );
 
   if (error) {
-    return { status: "error", message: "The check couldn't be saved. Try again; it won't be added twice.", fieldErrors: {}, values };
+    return {
+      status: "error",
+      message:
+        "The check couldn't be saved. Try again; it won't be added twice.",
+      fieldErrors: {},
+      values,
+    };
   }
 
   const result = data as { result: string; field?: string; message?: string };
@@ -132,16 +173,28 @@ export async function addMonitoringCheck(_prev: CheckFormState, formData: FormDa
     return {
       status: "error",
       message: "Check the highlighted fields.",
-      fieldErrors: { [result.field ?? "checked_on"]: result.message ?? "This value isn't valid." },
+      fieldErrors: {
+        [result.field ?? "checked_on"]:
+          result.message ?? "This value isn't valid.",
+      },
       values,
     };
   }
   if (result.result === "not_found") {
-    return { status: "error", message: "This tree no longer exists. It may have been removed by a demo reset.", fieldErrors: {}, values };
+    return {
+      status: "error",
+      message:
+        "This tree no longer exists. It may have been removed by a demo reset.",
+      fieldErrors: {},
+      values,
+    };
   }
 
   revalidateTree(input.code);
-  return { status: "success", message: "Check added. It now shows on the public tree page." };
+  return {
+    status: "success",
+    message: "Check added. It now shows on the public tree page.",
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -176,12 +229,18 @@ export type StatusChangeResult =
   | { result: "conflict"; current: string }
   | { result: "error"; message: string };
 
-export async function changeStatus(input: StatusChangeInput): Promise<StatusChangeResult> {
+export async function changeStatus(
+  input: StatusChangeInput,
+): Promise<StatusChangeResult> {
   if (!(await hasDemoAccess())) {
-    return { result: "error", message: "Your demo access has expired. Reload the page to enter again." };
+    return {
+      result: "error",
+      message: "Your demo access has expired. Reload the page to enter again.",
+    };
   }
   const parsed = statusSchema.safeParse(input);
-  if (!parsed.success) return { result: "error", message: "That status change isn't valid." };
+  if (!parsed.success)
+    return { result: "error", message: "That status change isn't valid." };
 
   const v = parsed.data;
   const { data, error } = await createAdminClient().rpc("change_status", {
@@ -192,11 +251,18 @@ export async function changeStatus(input: StatusChangeInput): Promise<StatusChan
     p_note: v.note,
     p_request_id: v.requestId,
   });
-  if (error) return { result: "error", message: "The change couldn't be saved. Retry; it won't be recorded twice." };
+  if (error)
+    return {
+      result: "error",
+      message:
+        "The change couldn't be saved. Retry; it won't be recorded twice.",
+    };
 
   const result = data as { result: string; current?: string };
-  if (result.result === "not_found") return { result: "error", message: "This record no longer exists." };
-  if (result.result === "conflict") return { result: "conflict", current: result.current ?? "" };
+  if (result.result === "not_found")
+    return { result: "error", message: "This record no longer exists." };
+  if (result.result === "conflict")
+    return { result: "conflict", current: result.current ?? "" };
 
   if (v.entity === "tree") revalidateTree(v.slug);
   else {
@@ -205,7 +271,9 @@ export async function changeStatus(input: StatusChangeInput): Promise<StatusChan
     revalidatePath("/projects");
     revalidatePath("/map");
   }
-  return { result: result.result as "applied" | "already_applied" | "unchanged" };
+  return {
+    result: result.result as "applied" | "already_applied" | "unchanged",
+  };
 }
 
 function revalidateTree(code: string) {

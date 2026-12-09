@@ -8,7 +8,6 @@ export const PRIMARY_NAV: NavItem[] = [
   { href: "/projects", label: "Projects" },
   { href: "/map", label: "Map" },
   { href: "/trees", label: "Trees" },
-  { href: "#assistant", label: "Assistant" }, // opens the chat bubble,
 ];
 
 /** Separate from public nav: it is a demo admin tool, styled as a secondary action. */

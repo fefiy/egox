@@ -15,7 +15,7 @@ export function Footer() {
         </div>
         <nav aria-label="Footer">
           <ul className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
-            {[...PRIMARY_NAV, DASHBOARD_NAV, { href: "/about", label: "About" }].map((item) => (
+            {[...PRIMARY_NAV, { href: "#assistant", label: "Assistant" }, DASHBOARD_NAV, { href: "/about", label: "About" }].map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}

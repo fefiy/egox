@@ -3,7 +3,7 @@ import Link from "next/link";
 import { formatNumber } from "@/lib/format";
 import type { ProjectSummary } from "@/lib/home";
 import { CategoryBadge } from "./CategoryBadge";
-import { ProjectCover } from "./ProjectCover";
+import { ProjectImage } from "./ProjectImage";
 import { ProjectStatusBadge } from "./ProjectStatusBadge";
 
 /**
@@ -34,7 +34,14 @@ export function ProjectCard({
           variant === "feature" ? "h-48 sm:h-64 lg:h-auto lg:min-h-64 lg:flex-1" : variant === "compact" ? "h-28" : "h-36"
         }`}
       >
-        <ProjectCover slug={project.slug} category={project.category} className="size-full transition-transform duration-500 group-hover:scale-105" />
+        <ProjectImage
+          slug={project.slug}
+          category={project.category}
+          className="size-full transition-transform duration-500 group-hover:scale-105"
+          sizes={variant === "feature" ? "(min-width: 1024px) 66vw, 100vw" : undefined}
+        />
+        {/* Darkens the top edge slightly so the status badge reads on any photo. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/25 to-transparent" />
         {/* Status sits on the cover so the body always starts with one badge row and titles line up. */}
         <div className="absolute top-3 left-3 rounded-full shadow-sm">
           <ProjectStatusBadge status={project.status} />

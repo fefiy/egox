@@ -13,7 +13,7 @@ import {
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { ProjectCard } from "@/components/projects/ProjectCard";
-import { ProjectCover } from "@/components/projects/ProjectCover";
+import { ProjectImage } from "@/components/projects/ProjectImage";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { formatNumber } from "@/lib/format";
 import { getLandingData } from "@/lib/home";
@@ -91,7 +91,7 @@ function HeroVisual() {
   return (
     <div className="relative hidden lg:block">
       <div className="overflow-hidden rounded-[2rem] border border-white/10 shadow-2xl shadow-black/30">
-        <ProjectCover slug="egox-hero-landscape" category="reforestation" className="aspect-[4/3] w-full" />
+        <ProjectImage slug="egox-hero-landscape" category="reforestation" className="aspect-[4/3] w-full" sizes="(min-width: 1024px) 40vw, 1px" priority />
       </div>
       <Link
         href={`/trees/${FEATURED_TREE_CODE}`}
@@ -239,7 +239,7 @@ function Features() {
           <FeatureTile feature={projects} tone="sage" large>
             <div aria-hidden="true" className="mt-6 grid grid-cols-3 gap-2">
               {(["reforestation", "water", "agroforestry"] as const).map((c) => (
-                <ProjectCover key={c} slug={`feature-${c}`} category={c} className="aspect-square w-full rounded-xl" />
+                <ProjectImage key={c} slug={`feature-${c}`} category={c} className="aspect-square w-full rounded-xl" sizes="(min-width: 1024px) 12vw, 30vw" />
               ))}
             </div>
           </FeatureTile>

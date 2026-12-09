@@ -36,7 +36,9 @@ export default function TreesPage({ searchParams }: PageProps<"/trees">) {
           <h2 id="find-heading" className="sr-only">
             Find a tree
           </h2>
-          <TreeCodeForm />
+          <Suspense fallback={<TreeCodeForm />}>
+            <TreeSearch />
+          </Suspense>
         </div>
         <div className="md:text-right">
           <p className="mb-2 text-sm text-stone-600">No phone or tag at hand?</p>
@@ -55,6 +57,20 @@ export default function TreesPage({ searchParams }: PageProps<"/trees">) {
         Demo data: illustrative records, not official or verified ones.
       </p>
     </div>
+  );
+}
+
+/** The tree search, with every tagged tree as a searchable option. */
+async function TreeSearch() {
+  const trees = await listTrees();
+  return (
+    <TreeCodeForm
+      trees={trees.map((t) => ({
+        value: t.code,
+        label: `${t.code} · ${t.species_common}`,
+        hint: [t.species_scientific, t.location_name, t.project_name].filter(Boolean).join(" · "),
+      }))}
+    />
   );
 }
 

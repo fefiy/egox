@@ -102,7 +102,15 @@ function TreeProfileView({ tree }: { tree: TreeProfile }) {
             </h2>
             <dl className="divide-y divide-stone-200 rounded-2xl border border-stone-200">
               <Fact icon={<MapPin className="size-5" />} label="Location" value={tree.location_name} />
-              <Fact icon={<Sprout className="size-5" />} label="Project" value={tree.project.name} />
+              <Fact
+                icon={<Sprout className="size-5" />}
+                label="Project"
+                value={
+                  <Link href={`/projects/${tree.project.slug}`} className="text-forest-600 underline underline-offset-4">
+                    {tree.project.name}
+                  </Link>
+                }
+              />
               <Fact
                 icon={<UserRound className="size-5" />}
                 label="Planted by"

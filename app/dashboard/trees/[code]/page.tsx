@@ -1,4 +1,4 @@
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, CircleCheck, ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -19,18 +19,21 @@ export const metadata: Metadata = {
 
 const TREE_STATUS_OPTIONS = TREE_STATUS_VALUES.map((value) => ({ value, label: TREE_STATUS_LABEL[value] }));
 
-export default function ManageTreePage({ params }: PageProps<"/dashboard/trees/[code]">) {
+export default function ManageTreePage({ params, searchParams }: PageProps<"/dashboard/trees/[code]">) {
   return (
     <div className="mx-auto w-full max-w-4xl">
       <Suspense fallback={<p role="status" className="text-stone-600">Loading tree…</p>}>
-        <ManageTree params={params} />
+        <ManageTree params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
-async function ManageTree({ params }: { params: PageProps<"/dashboard/trees/[code]">["params"] }) {
-  const { code: rawCode } = await params;
+async function ManageTree({
+  params,
+  searchParams,
+}: Pick<PageProps<"/dashboard/trees/[code]">, "params" | "searchParams">) {
+  const [{ code: rawCode }, query] = await Promise.all([params, searchParams]);
   const code = normalizeTreeCode(decodeURIComponent(rawCode));
   const tree = code ? await getTreeProfile(code) : null;
   if (!tree) notFound();
@@ -51,6 +54,18 @@ async function ManageTree({ params }: { params: PageProps<"/dashboard/trees/[cod
         </Link>
         <p className="text-sm font-semibold text-stone-600">Manage tree · {tree.code}</p>
       </DashboardHeader>
+
+      {query.saved === "created" && (
+        <div role="status" className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-mint-100 p-4 text-forest-800">
+          <p className="flex items-center gap-2 font-medium">
+            <CircleCheck aria-hidden="true" className="size-5 shrink-0" /> Tree {tree.code} tagged. Its public page and QR
+            code are live.
+          </p>
+          <Link href={`/trees/${tree.code}`} className="inline-flex min-h-11 items-center gap-1.5 font-semibold underline">
+            Open public page to print the tag <ExternalLink aria-hidden="true" className="size-4" />
+          </Link>
+        </div>
+      )}
 
       <section aria-labelledby="summary-heading" className="mt-6 rounded-2xl bg-mint-50 p-5">
         <h2 id="summary-heading" className="sr-only">Summary</h2>

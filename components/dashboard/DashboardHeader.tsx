@@ -1,8 +1,7 @@
-import { LogOut, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
-import { leaveDemo } from "@/app/dashboard/actions";
 
-/** Title row shared by dashboard pages, with the demo-access badge and a way out. */
+/** Title row shared by dashboard pages, with the demo-access badge on small screens. */
 export function DashboardHeader({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <header className="flex flex-wrap items-start justify-between gap-4">
@@ -14,14 +13,6 @@ export function DashboardHeader({ title, children }: { title: string; children?:
         <span className="inline-flex items-center gap-1.5 rounded-full bg-adey-400/25 px-3 py-1 text-sm font-semibold text-ink-900">
           <ShieldCheck aria-hidden="true" className="size-4" /> Demo access
         </span>
-        <form action={leaveDemo}>
-          <button
-            type="submit"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-stone-600 hover:text-ink-900"
-          >
-            <LogOut aria-hidden="true" className="size-4" /> Leave
-          </button>
-        </form>
       </div>
     </header>
   );

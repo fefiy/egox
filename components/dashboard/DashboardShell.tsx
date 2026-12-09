@@ -1,10 +1,9 @@
 "use client";
 
-import { FolderKanban, LayoutDashboard, LogOut, Plus, ShieldCheck, Trees } from "lucide-react";
+import { FolderKanban, LayoutDashboard, Plus, ShieldCheck, Trees } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { leaveDemo } from "@/app/dashboard/actions";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, match: (p: string) => p === "/dashboard" },
@@ -111,15 +110,6 @@ export function DashboardShell({ children }: { children: ReactNode }) {
               </Link>
             </div>
           </div>
-
-          <form action={leaveDemo} className="border-t border-stone-200 pt-4">
-            <button
-              type="submit"
-              className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-sm font-semibold text-stone-600 hover:bg-stone-200/50 hover:text-ink-900"
-            >
-              <LogOut aria-hidden="true" className="size-4" /> Leave demo
-            </button>
-          </form>
         </div>
       </aside>
 

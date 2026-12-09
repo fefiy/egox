@@ -80,3 +80,16 @@ export async function getEditableProject(slug: string): Promise<EditableProject 
   if (error) throw new Error(`Couldn't load project: ${error.message}`);
   return data as EditableProject | null;
 }
+
+export type ProjectTreeRow = { code: string; species_common: string; status: TreeStatus; planted_on: string };
+
+/** A project's tagged trees, for its dashboard page. */
+export async function listProjectTrees(projectId: string): Promise<ProjectTreeRow[]> {
+  const { data, error } = await createPublicClient()
+    .from("trees")
+    .select("code, species_common, status, planted_on")
+    .eq("project_id", projectId)
+    .order("code");
+  if (error) throw new Error(`Couldn't load the project's trees: ${error.message}`);
+  return (data ?? []) as ProjectTreeRow[];
+}

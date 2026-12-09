@@ -42,8 +42,12 @@ export function selectClassNames<IsMulti extends boolean = false>(): ClassNamesC
   };
 }
 
-/** Option label with an optional second line (e.g. species under a tree code). */
-export function formatOption(option: SelectOption) {
+/**
+ * Option label with an optional second line (e.g. species under a tree code). The hint shows only in
+ * the open menu; the chosen value in the field shows just its label, so it never gets cut off.
+ */
+export function formatOption(option: SelectOption, meta?: { context: "menu" | "value" }) {
+  if (meta?.context === "value") return option.label;
   return (
     <span className="block">
       <span className="block">{option.label}</span>

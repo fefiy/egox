@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Manrope } from "next/font/google";
+import { Suspense } from "react";
 import { AssistantWidget } from "@/components/assistant/AssistantWidget";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
@@ -33,7 +34,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${inter.variable} ${manrope.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <SkipLink />
-        <Header />
+        <Suspense fallback={<header className="sticky top-0 z-40 h-16 border-b border-stone-200/80 bg-cream-50/85" />}>
+          <Header />
+        </Suspense>
         <main id="main" tabIndex={-1} className="flex flex-1 flex-col focus:outline-none">
           {children}
         </main>

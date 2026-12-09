@@ -8,7 +8,7 @@ import { NavLinks } from "./NavLinks";
  * Disclosure-style mobile menu: the panel pushes content down instead of covering it,
  * so no focus trap is needed. Closes on Esc (returning focus to the button) and on navigation.
  */
-export function MobileNav() {
+export function MobileNav({ tone = "dark" }: { tone?: "dark" | "light" }) {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -33,7 +33,9 @@ export function MobileNav() {
         aria-controls="mobile-nav"
         aria-label={open ? "Close menu" : "Open menu"}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex size-11 items-center justify-center rounded-lg text-forest-800 hover:bg-mint-50"
+        className={`inline-flex size-11 items-center justify-center rounded-lg transition-colors ${
+          tone === "light" ? "text-white hover:bg-white/10" : "text-forest-800 hover:bg-mint-50"
+        }`}
       >
         {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
       </button>

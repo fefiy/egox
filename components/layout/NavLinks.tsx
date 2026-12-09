@@ -7,6 +7,7 @@ import { DASHBOARD_NAV, PRIMARY_NAV, isActivePath } from "@/lib/navigation";
 
 type NavLinksProps = {
   layout: "row" | "stack";
+  tone?: "dark" | "light";
   onNavigate?: () => void;
 };
 
@@ -28,8 +29,9 @@ function ActiveNavLinks(props: NavLinksProps) {
   return <NavLinkList {...props} pathname={pathname} />;
 }
 
-function NavLinkList({ layout, onNavigate, pathname }: NavLinksProps & { pathname: string | null }) {
+function NavLinkList({ layout, tone = "dark", onNavigate, pathname }: NavLinksProps & { pathname: string | null }) {
   const isRow = layout === "row";
+  const isLight = tone === "light";
   const isActive = (href: string) => (pathname ? isActivePath(pathname, href) : false);
 
   return (
@@ -42,10 +44,14 @@ function NavLinkList({ layout, onNavigate, pathname }: NavLinksProps & { pathnam
               href={item.href}
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
-              className={`flex min-h-11 items-center border-b-2 px-4 font-medium transition-colors hover:border-leaf-500/60 hover:text-forest-800 ${
-                active
-                  ? "border-forest-600 font-semibold text-forest-800"
-                  : "border-transparent text-stone-600"
+              className={`flex min-h-11 items-center border-b-2 px-4 font-medium transition-colors ${
+                isLight
+                  ? active
+                    ? "border-adey-400 font-semibold text-white"
+                    : "border-transparent text-mint-100 hover:border-adey-400/60 hover:text-white"
+                  : active
+                    ? "border-forest-600 font-semibold text-forest-800"
+                    : "border-transparent text-stone-600 hover:border-leaf-500/60 hover:text-forest-800"
               } ${isRow ? "" : "text-lg"}`}
             >
               {item.label}
@@ -58,9 +64,11 @@ function NavLinkList({ layout, onNavigate, pathname }: NavLinksProps & { pathnam
           href={DASHBOARD_NAV.href}
           onClick={onNavigate}
           aria-current={isActive(DASHBOARD_NAV.href) ? "page" : undefined}
-          className={`flex min-h-11 items-center justify-center rounded-full bg-forest-800 px-5 font-semibold text-white transition-colors hover:bg-forest-600 ${
-            isRow ? "" : "text-lg"
-          }`}
+          className={`flex min-h-11 items-center justify-center rounded-full px-5 font-semibold transition-colors ${
+            isLight
+              ? "bg-adey-400 text-ink-900 hover:bg-amber-300"
+              : "bg-forest-800 text-white hover:bg-forest-600"
+          } ${isRow ? "" : "text-lg"}`}
         >
           {DASHBOARD_NAV.label}
         </Link>

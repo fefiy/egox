@@ -41,6 +41,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 PLAN.md
+.claude/
 # Supabase SQL kept local (run manually in the SQL Editor)
 supabase/migrations/
 supabase/seed.sql

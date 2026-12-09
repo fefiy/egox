@@ -1,4 +1,4 @@
-import { ChevronRight, TriangleAlert } from "lucide-react";
+import { ChevronRight, Plus, TriangleAlert } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
@@ -6,6 +6,7 @@ import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { StatusChangeDialog } from "@/components/dashboard/StatusChangeDialog";
 import { ProjectStatusBadge } from "@/components/projects/ProjectStatusBadge";
 import { HealthBadge } from "@/components/trees/HealthBadge";
+import { ButtonLink } from "@/components/ui/ButtonLink";
 import {
   CATEGORY_LABEL,
   PROJECT_STATUS_LABEL,
@@ -56,7 +57,8 @@ async function DashboardContent({ searchParams }: { searchParams: PageProps<"/da
         />
       </ul>
 
-      <nav aria-label="Records" className="mt-10 border-b border-stone-200">
+      <div className="mt-10 flex flex-wrap items-end justify-between gap-3 border-b border-stone-200">
+      <nav aria-label="Records">
         <ul className="flex gap-1">
           <Tab href="/dashboard" active={view === "projects"}>
             Projects <span className="text-stone-600">{projects.length}</span>
@@ -66,6 +68,12 @@ async function DashboardContent({ searchParams }: { searchParams: PageProps<"/da
           </Tab>
         </ul>
       </nav>
+      {view === "projects" && (
+        <ButtonLink href="/dashboard/projects/new" className="mb-2">
+          <Plus aria-hidden="true" className="size-4" /> New project
+        </ButtonLink>
+      )}
+      </div>
 
       <div className="mt-6">{view === "projects" ? <ProjectRecords projects={projects} /> : <TreeRecords trees={trees} />}</div>
     </>
@@ -116,13 +124,18 @@ function ProjectRecords({ projects }: { projects: DashboardProject[] }) {
             <th scope="col" className="py-3 pr-4 font-semibold">Category</th>
             <th scope="col" className="py-3 pr-4 font-semibold">Region</th>
             <th scope="col" className="py-3 pr-4 font-semibold">Status</th>
-            <th scope="col" className="py-3 font-semibold">Updated</th>
+            <th scope="col" className="py-3 pr-4 font-semibold">Updated</th>
+            <th scope="col" className="py-3 font-semibold"><span className="sr-only">Actions</span></th>
           </tr>
         </thead>
         <tbody>
           {projects.map((p) => (
             <tr key={p.id} className="border-b border-stone-200 align-middle">
-              <th scope="row" className="max-w-xs py-3 pr-4 font-semibold break-words">{p.name}</th>
+              <th scope="row" className="max-w-xs py-3 pr-4 font-semibold break-words">
+                <Link href={`/dashboard/projects/${p.slug}`} className="hover:underline">
+                  {p.name}
+                </Link>
+              </th>
               <td className="py-3 pr-4">{CATEGORY_LABEL[p.category]}</td>
               <td className="py-3 pr-4">{p.region}</td>
               <td className="py-3 pr-4">
@@ -131,7 +144,10 @@ function ProjectRecords({ projects }: { projects: DashboardProject[] }) {
                   <ProjectStatusDialog project={p} />
                 </div>
               </td>
-              <td className="py-3 whitespace-nowrap">{formatDate(p.updated_at.slice(0, 10))}</td>
+              <td className="py-3 pr-4 whitespace-nowrap">{formatDate(p.updated_at.slice(0, 10))}</td>
+              <td className="py-3 text-right">
+                <EditLink project={p} />
+              </td>
             </tr>
           ))}
         </tbody>
@@ -144,14 +160,29 @@ function ProjectRecords({ projects }: { projects: DashboardProject[] }) {
             <p className="mt-1 text-sm text-stone-600">
               {CATEGORY_LABEL[p.category]} · {p.region} · updated {formatDate(p.updated_at.slice(0, 10))}
             </p>
-            <div className="mt-3 flex items-center justify-between gap-2">
-              <ProjectStatusBadge status={p.status} />
-              <ProjectStatusDialog project={p} />
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <span className="flex items-center gap-1">
+                <ProjectStatusBadge status={p.status} />
+                <ProjectStatusDialog project={p} />
+              </span>
+              <EditLink project={p} />
             </div>
           </li>
         ))}
       </ul>
     </>
+  );
+}
+
+function EditLink({ project }: { project: DashboardProject }) {
+  return (
+    <Link
+      href={`/dashboard/projects/${project.slug}`}
+      aria-label={`Edit ${project.name}`}
+      className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 font-semibold text-forest-600 hover:underline"
+    >
+      Edit <ChevronRight aria-hidden="true" className="size-4" />
+    </Link>
   );
 }
 

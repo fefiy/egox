@@ -1,5 +1,6 @@
 import type { ProjectCategory, ProjectStatus, TreeStatus } from "./types";
 
+export const PROJECT_CATEGORY_VALUES: ProjectCategory[] = ["reforestation", "agroforestry", "water", "energy", "waste"];
 export const PROJECT_STATUS_VALUES: ProjectStatus[] = ["planned", "active", "paused", "completed"];
 export const TREE_STATUS_VALUES: TreeStatus[] = ["seedling", "growing", "established", "replaced", "lost"];
 

@@ -2,7 +2,7 @@
 
 import { CircleCheck } from "lucide-react";
 import Link from "next/link";
-import { useActionState, useId } from "react";
+import { useActionState, useId, useState } from "react";
 import { addMonitoringCheck, type CheckFormState, type CheckFormValues } from "@/app/dashboard/actions";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { healthLabel } from "@/components/trees/HealthBadge";
@@ -28,6 +28,14 @@ const inputClass =
 export function AddCheckForm({ treeId, code, requestId, plantedOn, today, defaultHealth }: Props) {
   const [state, formAction] = useActionState<CheckFormState, FormData>(addMonitoringCheck, { status: "idle" });
   const formId = useId();
+  // Bumped on every result so the fields remount with fresh defaults (React doesn't re-apply a
+  // <select>'s defaultValue after mount, so the health select would show a stale option).
+  const [syncedState, setSyncedState] = useState(state);
+  const [version, setVersion] = useState(0);
+  if (syncedState !== state) {
+    setSyncedState(state);
+    setVersion((v) => v + 1);
+  }
 
   const values: CheckFormValues =
     state.status === "error"
@@ -71,7 +79,7 @@ export function AddCheckForm({ treeId, code, requestId, plantedOn, today, defaul
       )}
 
       {/* Keyed by request id: after a successful save the fields reset for the next check. */}
-      <div key={requestId} className="grid gap-4 sm:grid-cols-2">
+      <div key={`${requestId}-${version}`} className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor={`${formId}-checked_on`} className="block font-semibold">
             Date checked

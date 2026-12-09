@@ -50,3 +50,33 @@ export async function listDashboardTrees(): Promise<DashboardTree[]> {
     latest: one(row.latest as DashboardTree["latest"] | NonNullable<DashboardTree["latest"]>[]),
   }));
 }
+
+export type EditableProject = {
+  id: string;
+  slug: string;
+  name: string;
+  summary: string | null;
+  description: string | null;
+  category: ProjectCategory;
+  status: ProjectStatus;
+  location_name: string;
+  lat: number;
+  lng: number;
+  trees_target: number | null;
+  trees_planted_reported: number | null;
+  start_date: string | null;
+  organizer: string | null;
+  updated_at: string;
+};
+
+export async function getEditableProject(slug: string): Promise<EditableProject | null> {
+  const { data, error } = await createPublicClient()
+    .from("projects")
+    .select(
+      "id, slug, name, summary, description, category, status, location_name, lat, lng, trees_target, trees_planted_reported, start_date, organizer, updated_at",
+    )
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error) throw new Error(`Couldn't load project: ${error.message}`);
+  return data as EditableProject | null;
+}

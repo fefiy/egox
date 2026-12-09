@@ -1,11 +1,10 @@
-import { Info, QrCode } from "lucide-react";
+import { Info } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { healthLabel } from "@/components/trees/HealthBadge";
 import { TreeCard } from "@/components/trees/TreeCard";
 import { TreeCodeForm } from "@/components/trees/TreeCodeForm";
-import { ButtonLink } from "@/components/ui/ButtonLink";
 import { listTrees } from "@/lib/trees";
 import { TREE_HEALTH_VALUES, type TreeHealth } from "@/lib/types";
 
@@ -13,9 +12,6 @@ export const metadata: Metadata = {
   title: "Tagged trees",
   description: "Every QR-tagged tree with its latest observed health. Demo data.",
 };
-
-/** The tree that "See what a scan shows" opens, for reviewers without a phone at hand. */
-const FEATURED_TREE_CODE = "EGX-TR-0001";
 
 export default function TreesPage({ searchParams }: PageProps<"/trees">) {
   return (
@@ -30,22 +26,14 @@ export default function TreesPage({ searchParams }: PageProps<"/trees">) {
 
       <section
         aria-labelledby="find-heading"
-        className="mt-8 grid gap-6 rounded-2xl bg-mint-50 p-5 sm:p-6 md:grid-cols-[1fr_auto] md:items-end"
+        className="mt-8 rounded-2xl bg-mint-50 p-5 sm:p-6"
       >
-        <div>
-          <h2 id="find-heading" className="sr-only">
-            Find a tree
-          </h2>
-          <Suspense fallback={<TreeCodeForm />}>
-            <TreeSearch />
-          </Suspense>
-        </div>
-        <div className="md:text-right">
-          <p className="mb-2 text-sm text-stone-600">No phone or tag at hand?</p>
-          <ButtonLink href={`/trees/${FEATURED_TREE_CODE}`} variant="secondary" className="w-full bg-white md:w-auto">
-            <QrCode aria-hidden="true" className="size-4" /> See what a scan shows
-          </ButtonLink>
-        </div>
+        <h2 id="find-heading" className="sr-only">
+          Find a tree
+        </h2>
+        <Suspense fallback={<TreeCodeForm />}>
+          <TreeSearch />
+        </Suspense>
       </section>
 
       <Suspense fallback={<TreeGridSkeleton />}>

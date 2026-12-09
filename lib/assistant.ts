@@ -9,10 +9,12 @@ export const QUESTION_MAX_LENGTH = 300;
 /**
  * Meaning-based search (ask Edge Function, gte-small embeddings): cosine similarity 0–1.
  * Measured: every answerable question, reworded ones included, scored ≥ 0.86; every off-topic
- * question and near miss scored ≤ 0.84 (e.g. "Who funded Green Hills?" 0.82). Re-run
+ * question and near miss scored ≤ 0.84 (e.g. "Who funded Green Hills?" 0.82). Set stricter than
+ * that gap on purpose: below 0.89 the assistant says it doesn't know, even though a few loosely
+ * worded questions that do have an answer (0.86–0.88) then miss it. Re-run
  * `npm run test-assistant` after changing the documents or this value.
  */
-export const MIN_SIMILARITY = 0.85;
+export const MIN_SIMILARITY = 0.89;
 
 /**
  * Keyword fallback (search_kb), used only when the Edge Function can't be reached.

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { changeStatus } from "@/app/dashboard/actions";
 import { buttonBase, buttonStyles } from "@/components/ui/ButtonLink";
+import { FormSelect } from "@/components/ui/FormSelect";
 
 type Option = { value: string; label: string };
 
@@ -121,20 +122,18 @@ export function StatusChangeDialog({ entity, id, slug, name, current, options }:
             <label htmlFor={selectId} className="block text-sm font-semibold">
               New status
             </label>
-            <select
+            <FormSelect
               id={selectId}
               value={to}
-              disabled={saving}
-              onChange={(event) => edit(() => setTo(event.target.value))}
-              className="mt-1 min-h-11 w-full rounded-xl border border-stone-600/40 bg-white px-3"
-            >
-              {options.map((o) => (
-                <option key={o.value} value={o.value} disabled={o.value === current}>
-                  {o.label}
-                  {o.value === current ? " (current)" : ""}
-                </option>
-              ))}
-            </select>
+              isDisabled={saving}
+              isSearchable={false}
+              options={options.map((o) => ({
+                value: o.value,
+                label: `${o.label}${o.value === current ? " (current)" : ""}`,
+                isDisabled: o.value === current,
+              }))}
+              onChange={(next) => edit(() => setTo(next))}
+            />
           </div>
 
           <p className="flex flex-wrap items-center gap-2 rounded-xl bg-mint-50 p-3 font-semibold">

@@ -4,6 +4,7 @@ import { CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useId, useState } from "react";
 import { addMonitoringCheck, type CheckFormState, type CheckFormValues } from "@/app/dashboard/actions";
+import { FormSelect } from "@/components/ui/FormSelect";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { healthLabel } from "@/components/trees/HealthBadge";
 import { TREE_HEALTH_VALUES } from "@/lib/types";
@@ -98,13 +99,12 @@ export function AddCheckForm({ treeId, code, requestId, plantedOn, today, defaul
           <label htmlFor={`${formId}-health`} className="block font-semibold">
             Health
           </label>
-          <select defaultValue={values.health} className={inputClass} {...fieldProps("health")}>
-            {TREE_HEALTH_VALUES.map((h) => (
-              <option key={h} value={h}>
-                {healthLabel(h)}
-              </option>
-            ))}
-          </select>
+          <FormSelect
+            defaultValue={values.health}
+            isSearchable={false}
+            options={TREE_HEALTH_VALUES.map((h) => ({ value: h, label: healthLabel(h) }))}
+            {...fieldProps("health")}
+          />
           {fieldError("health")}
         </div>
         <div>

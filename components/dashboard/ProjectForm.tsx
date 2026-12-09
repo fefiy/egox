@@ -1,8 +1,10 @@
 "use client";
 
 import { CircleCheck, MapPin } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useActionState, useId, useState, type ReactNode } from "react";
+import { FormSelect } from "@/components/ui/FormSelect";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import {
   CATEGORY_LABEL,
@@ -42,6 +44,15 @@ type Props =
 const inputClass =
   "mt-1 min-h-11 w-full rounded-xl border border-stone-600/40 bg-white px-3 text-base aria-invalid:border-danger-700";
 
+const LocationPickerMap = dynamic(() => import("@/components/dashboard/LocationPickerMap"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-64 w-full items-center justify-center rounded-xl border border-stone-200 bg-mint-50 text-sm text-stone-600">
+      Loading map…
+    </div>
+  ),
+});
+
 /**
  * Create / edit form for a project. Validation errors come back with the submitted values, so
  * nothing typed is lost; the location is picked from known places, so nobody types coordinates.
@@ -58,6 +69,8 @@ export function ProjectForm(props: Props) {
   // The select itself is uncontrolled (React resets forms to their defaults after an action); this only
   // mirrors its value for the region/coordinates hint, and re-syncs whenever a new result arrives.
   const [locationId, setLocationId] = useState(values.location_id);
+  const [latStr, setLatStr] = useState(values.lat);
+  const [lngStr, setLngStr] = useState(values.lng);
   const [syncedState, setSyncedState] = useState(state);
   // Bumped on every result: the fields remount with fresh defaults, because React doesn't re-apply a
   // <select>'s defaultValue after mount and would otherwise show a stale option after a form reset.
@@ -65,9 +78,13 @@ export function ProjectForm(props: Props) {
   if (syncedState !== state) {
     setSyncedState(state);
     setLocationId(values.location_id);
+    setLatStr(values.lat);
+    setLngStr(values.lng);
     setVersion((v) => v + 1);
   }
   const place = LOCATIONS.find((l) => l.id === locationId);
+  const parsedLat = latStr.trim() === "" ? null : Number(latStr);
+  const parsedLng = lngStr.trim() === "" ? null : Number(lngStr);
 
   const idFor = (name: ProjectField) => `${formId}-${name}`;
   const a11y = (name: ProjectField) => ({
@@ -196,36 +213,23 @@ export function ProjectForm(props: Props) {
           {field(
             "category",
             "Category",
-            <select
+            <FormSelect
               defaultValue={values.category}
-              className={inputClass}
+              placeholder="Choose a category"
+              options={PROJECT_CATEGORY_VALUES.map((c) => ({ value: c, label: CATEGORY_LABEL[c] }))}
               {...a11y("category")}
-            >
-              <option value="" disabled>
-                Choose a category
-              </option>
-              {PROJECT_CATEGORY_VALUES.map((c) => (
-                <option key={c} value={c}>
-                  {CATEGORY_LABEL[c]}
-                </option>
-              ))}
-            </select>,
+            />,
           )}
           {props.mode === "create" &&
             field(
               "status",
               "Starting status",
-              <select
+              <FormSelect
                 defaultValue={values.status}
-                className={inputClass}
+                isSearchable={false}
+                options={PROJECT_STATUS_VALUES.map((s) => ({ value: s, label: PROJECT_STATUS_LABEL[s] }))}
                 {...a11y("status")}
-              >
-                {PROJECT_STATUS_VALUES.map((s) => (
-                  <option key={s} value={s}>
-                    {PROJECT_STATUS_LABEL[s]}
-                  </option>
-                ))}
-              </select>,
+              />,
             )}
         </fieldset>
 
@@ -234,21 +238,20 @@ export function ProjectForm(props: Props) {
           {field(
             "location_id",
             "City or area",
-            <select
-              defaultValue={values.location_id}
-              onChange={(event) => setLocationId(event.target.value)}
-              className={inputClass}
+            <FormSelect
+              value={locationId}
+              placeholder="Choose a city or area"
+              options={LOCATIONS.map((l) => ({ value: l.id, label: l.city, hint: l.region }))}
+              onChange={(nextId) => {
+                setLocationId(nextId);
+                const nextPlace = LOCATIONS.find((l) => l.id === nextId);
+                if (nextPlace) {
+                  setLatStr(nextPlace.lat.toFixed(5));
+                  setLngStr(nextPlace.lng.toFixed(5));
+                }
+              }}
               {...a11y("location_id")}
-            >
-              <option value="" disabled>
-                Choose a city or area
-              </option>
-              {LOCATIONS.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.city} ({l.region})
-                </option>
-              ))}
-            </select>,
+            />,
           )}
           {field(
             "site",
@@ -262,18 +265,54 @@ export function ProjectForm(props: Props) {
               {...a11y("site")}
             />,
           )}
-          <p
-            aria-live="polite"
-            className="flex items-start gap-2 rounded-xl bg-mint-50 p-3 text-sm text-stone-600 sm:col-span-2"
-          >
-            <MapPin
-              aria-hidden="true"
-              className="mt-0.5 size-4 shrink-0 text-forest-600"
-            />
-            {place
-              ? `Region ${place.region}. Will be placed on the map at ${place.lat.toFixed(2)}, ${place.lng.toFixed(2)}.`
-              : "Pick a city or area and the region and map position fill in automatically."}
-          </p>
+          {field(
+            "lat",
+            optional("Latitude"),
+            <input
+              type="text"
+              inputMode="decimal"
+              value={latStr}
+              onChange={(e) => setLatStr(e.target.value)}
+              placeholder="e.g. 11.59360"
+              className={inputClass}
+              {...a11y("lat")}
+            />,
+          )}
+          {field(
+            "lng",
+            optional("Longitude"),
+            <input
+              type="text"
+              inputMode="decimal"
+              value={lngStr}
+              onChange={(e) => setLngStr(e.target.value)}
+              placeholder="e.g. 37.39080"
+              className={inputClass}
+              {...a11y("lng")}
+            />,
+          )}
+          <div className="sm:col-span-2">
+            <p className="mb-2 flex items-start gap-2 text-sm text-stone-600">
+              <MapPin
+                aria-hidden="true"
+                className="mt-0.5 size-4 shrink-0 text-forest-600"
+              />
+              <span>
+                Click anywhere on the map to record exact latitude and longitude
+                {place ? ` (defaulting to ${place.region})` : ""}.
+              </span>
+            </p>
+            <div className="relative isolate z-0 overflow-hidden rounded-xl border border-stone-200">
+              <LocationPickerMap
+                lat={parsedLat !== null && Number.isFinite(parsedLat) ? parsedLat : place?.lat ?? null}
+                lng={parsedLng !== null && Number.isFinite(parsedLng) ? parsedLng : place?.lng ?? null}
+                onPick={(pickedLat, pickedLng) => {
+                  setLatStr(pickedLat.toFixed(5));
+                  setLngStr(pickedLng.toFixed(5));
+                }}
+              />
+            </div>
+          </div>
         </fieldset>
 
         <fieldset className="grid gap-4 sm:grid-cols-2">

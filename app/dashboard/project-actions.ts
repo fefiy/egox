@@ -40,6 +40,19 @@ const optionalCount = (label: string) =>
         .nullable(),
     );
 
+const optionalCoord = (min: number, max: number, label: string) =>
+  z
+    .string()
+    .trim()
+    .transform((v) => (v === "" ? null : Number(v)))
+    .pipe(
+      z
+        .number({ error: `${label} must be a valid number.` })
+        .min(min, `${label} must be between ${min} and ${max}.`)
+        .max(max, `${label} must be between ${min} and ${max}.`)
+        .nullable(),
+    );
+
 const projectSchema = z.object({
   name: z.string().trim().min(3, "Enter a name of at least 3 characters.").max(120, "Keep the name under 120 characters."),
   summary: optionalText(200, "summary"),
@@ -48,6 +61,8 @@ const projectSchema = z.object({
   status: z.enum(PROJECT_STATUS_VALUES, { error: "Choose a starting status." }),
   location_id: z.enum(LOCATIONS.map((l) => l.id) as [string, ...string[]], { error: "Choose a city or area." }),
   site: optionalText(80, "site name"),
+  lat: optionalCoord(-90, 90, "Latitude"),
+  lng: optionalCoord(-180, 180, "Longitude"),
   trees_target: optionalCount("Trees target"),
   trees_planted_reported: optionalCount("Trees planted"),
   start_date: z.union([z.literal(""), z.iso.date({ error: "Enter a valid start date." })]),
@@ -83,8 +98,8 @@ function toColumns(p: ParsedProject) {
     category: p.category,
     region: place.region,
     location_name: p.site ? `${place.city}, ${p.site}` : place.city,
-    lat: place.lat,
-    lng: place.lng,
+    lat: p.lat ?? place.lat,
+    lng: p.lng ?? place.lng,
     trees_target: p.trees_target,
     trees_planted_reported: p.trees_planted_reported,
     start_date: p.start_date || null,

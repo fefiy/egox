@@ -21,7 +21,7 @@ const STATUS_OPTIONS = PROJECT_STATUS_VALUES.map((value) => ({ value, label: PRO
 
 export default function EditProjectPage({ params, searchParams }: PageProps<"/dashboard/projects/[slug]">) {
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+    <div className="mx-auto w-full max-w-3xl">
       <Suspense fallback={<p role="status" className="text-stone-600">Loading project…</p>}>
         <EditProject params={params} searchParams={searchParams} />
       </Suspense>
@@ -46,6 +46,8 @@ async function EditProject({
     status: project.status,
     location_id: location.location_id,
     site: location.site,
+    lat: project.lat.toFixed(5),
+    lng: project.lng.toFixed(5),
     trees_target: project.trees_target?.toString() ?? "",
     trees_planted_reported: project.trees_planted_reported?.toString() ?? "",
     start_date: project.start_date ?? "",
@@ -55,8 +57,8 @@ async function EditProject({
   return (
     <>
       <DashboardHeader title={project.name}>
-        <Link href="/dashboard" className="mb-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-forest-600 hover:underline">
-          <ArrowLeft aria-hidden="true" className="size-4" /> Dashboard
+        <Link href="/dashboard/projects" className="mb-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-forest-600 hover:underline">
+          <ArrowLeft aria-hidden="true" className="size-4" /> All projects
         </Link>
         <p className="text-sm font-semibold text-stone-600">Edit project</p>
       </DashboardHeader>

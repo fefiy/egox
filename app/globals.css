@@ -57,3 +57,28 @@
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * Printing a tree page prints only its tag card. The page marks everything else with data-print-hide,
+ * which is removed from layout entirely (so no blank pages follow), along with the site header and footer.
+ */
+@media print {
+  @page {
+    margin: 1.5cm;
+  }
+
+  [data-print-hide],
+  body:has([data-print-tag]) > header,
+  body:has([data-print-tag]) > footer {
+    display: none !important;
+  }
+
+  body:has([data-print-tag]) [data-print-tag] {
+    width: 9cm;
+    margin: 0 auto;
+    padding: 0.8cm;
+    border: 2px solid #0b2e24;
+    border-radius: 0.5cm;
+    break-inside: avoid;
+  }
+}

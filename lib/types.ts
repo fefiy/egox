@@ -12,6 +12,19 @@ export type MonitoringCheck = {
   recorded_by: string | null;
 };
 
+export type TreeSummary = {
+  code: string;
+  species_common: string;
+  species_scientific: string | null;
+  location_name: string;
+  planted_on: string;
+  project_name: string;
+  /** Null when the tree has no checks yet. */
+  latest: { checked_on: string; health: TreeHealth } | null;
+};
+
+export const TREE_HEALTH_VALUES: TreeHealth[] = ["healthy", "stressed", "critical", "replaced"];
+
 export type TreeProfile = {
   id: string;
   code: string;

@@ -10,6 +10,12 @@ export function formatDate(isoDate: string): string {
   return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 }
 
+/** "2025-07-08" → "Jul 2025" (chart axis labels). */
+export function formatMonthYear(isoDate: string): string {
+  const date = new Date(`${isoDate.slice(0, 10)}T00:00:00Z`);
+  return `${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+}
+
 const numberFormatter = new Intl.NumberFormat("en-US");
 
 /** 1850 → "1,850". */

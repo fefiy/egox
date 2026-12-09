@@ -1,10 +1,12 @@
-import { CalendarDays, Info, MapPin, Sprout, UserRound } from "lucide-react";
+import { ArrowLeft, CalendarDays, Info, MapPin, Sprout, UserRound } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { HealthBadge } from "@/components/trees/HealthBadge";
 import { TreeCodeForm } from "@/components/trees/TreeCodeForm";
-import { TreeQRCode } from "@/components/trees/TreeQRCode";
+import { GrowthSparkline } from "@/components/trees/GrowthSparkline";
+import { TreeTag } from "@/components/trees/TreeTag";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { StatePanel } from "@/components/ui/StatePanel";
 import { formatDate } from "@/lib/format";
@@ -58,8 +60,15 @@ function TreeProfileView({ tree }: { tree: TreeProfile }) {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+      <Link
+        href="/trees"
+        data-print-hide
+        className="mb-4 inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-semibold text-forest-600 hover:underline"
+      >
+        <ArrowLeft aria-hidden="true" className="size-4" /> All tagged trees
+      </Link>
       <div className="grid gap-8 lg:grid-cols-[1fr_18rem]">
-        <article className="space-y-8">
+        <article data-print-hide className="space-y-8">
           {/* 1. Identity + current condition: visible without scrolling on a phone. */}
           <header>
             <p className="text-sm font-semibold text-stone-600">
@@ -114,7 +123,19 @@ function TreeProfileView({ tree }: { tree: TreeProfile }) {
             </dl>
           </section>
 
-          {/* 3. History. */}
+          {/* 3. Growth over time (hidden until there are two height measurements). */}
+          {tree.checks.filter((c) => c.height_cm !== null).length >= 2 && (
+            <section aria-labelledby="growth-heading">
+              <h2 id="growth-heading" className="text-xl font-bold">
+                Growth
+              </h2>
+              <div className="mt-3 rounded-2xl border border-stone-200 p-4">
+                <GrowthSparkline checks={tree.checks} />
+              </div>
+            </section>
+          )}
+
+          {/* 4. History: exact values for every check. */}
           <section aria-labelledby="history-heading">
             <h2 id="history-heading" className="text-xl font-bold">
               Monitoring history
@@ -127,19 +148,17 @@ function TreeProfileView({ tree }: { tree: TreeProfile }) {
           </section>
         </article>
 
-        {/* 4. The tag itself: least important to someone who just scanned it, so it comes last on mobile. */}
-        <aside aria-labelledby="tag-heading" className="lg:sticky lg:top-6 lg:self-start">
-          <div className="rounded-2xl border border-stone-200 p-5">
-            <h2 id="tag-heading" className="text-lg font-bold">
-              Tree tag
-            </h2>
-            <p className="mt-1 mb-4 text-sm text-stone-600">Scan with a phone camera to open this page.</p>
-            <TreeQRCode code={tree.code} />
-          </div>
+        {/* 5. The tag itself: least important to someone who just scanned it, so it comes last on mobile. */}
+        <aside className="lg:sticky lg:top-6 lg:self-start">
+          <TreeTag
+            code={tree.code}
+            speciesCommon={tree.species_common}
+            speciesScientific={tree.species_scientific}
+          />
         </aside>
       </div>
 
-      <p className="mt-10 flex items-start gap-2 text-sm text-stone-600">
+      <p data-print-hide className="mt-10 flex items-start gap-2 text-sm text-stone-600">
         <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
         Demo data: an illustrative record, not an official or verified one.
       </p>

@@ -50,7 +50,7 @@ export function TreeCodeForm({ defaultValue = "" }: TreeCodeFormProps) {
           spellCheck={false}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${hintId} ${errorId}` : hintId}
-          className="min-h-11 w-full rounded-xl border border-stone-200 px-3 text-base aria-invalid:border-danger-700"
+          className="min-h-11 w-full rounded-xl border border-stone-600/40 bg-white px-3 text-base aria-invalid:border-danger-700"
         />
         <button type="submit" className={`${buttonBase} ${buttonStyles.primary} shrink-0`}>
           <Search aria-hidden="true" className="size-4" /> Open

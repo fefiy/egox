@@ -1,6 +1,41 @@
 import "server-only";
 import { createPublicClient } from "@/lib/supabase/server";
-import type { MonitoringCheck, TreeProfile } from "@/lib/types";
+import type { MonitoringCheck, TreeHealth, TreeProfile, TreeSummary } from "@/lib/types";
+
+/**
+ * All tagged trees with their project and latest observed health, ordered by code.
+ * Small dataset (a demo), so filtering by health happens in the page rather than in SQL.
+ */
+export async function listTrees(): Promise<TreeSummary[]> {
+  const supabase = createPublicClient();
+
+  const { data, error } = await supabase
+    .from("trees")
+    .select(
+      `code, species_common, species_scientific, location_name, planted_on,
+       project:projects!inner ( name ),
+       latest:tree_latest_check ( checked_on, health )`,
+    )
+    .order("code");
+
+  if (error) {
+    throw new Error(`Could not load trees: ${error.message}`);
+  }
+
+  return (data ?? []).map((row) => {
+    const project = Array.isArray(row.project) ? row.project[0] : row.project;
+    const latest = Array.isArray(row.latest) ? row.latest[0] : row.latest;
+    return {
+      code: row.code,
+      species_common: row.species_common,
+      species_scientific: row.species_scientific,
+      location_name: row.location_name,
+      planted_on: row.planted_on,
+      project_name: project?.name ?? "",
+      latest: latest ? { checked_on: latest.checked_on, health: latest.health as TreeHealth } : null,
+    };
+  });
+}
 
 /**
  * Loads a tree's public profile with its project and full monitoring history (newest first).

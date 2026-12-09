@@ -21,7 +21,7 @@ const TREE_STATUS_OPTIONS = TREE_STATUS_VALUES.map((value) => ({ value, label: T
 
 export default function ManageTreePage({ params }: PageProps<"/dashboard/trees/[code]">) {
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
+    <div className="mx-auto w-full max-w-4xl">
       <Suspense fallback={<p role="status" className="text-stone-600">Loading tree…</p>}>
         <ManageTree params={params} />
       </Suspense>
@@ -44,7 +44,7 @@ async function ManageTree({ params }: { params: PageProps<"/dashboard/trees/[cod
     <>
       <DashboardHeader title={tree.species_common}>
         <Link
-          href="/dashboard?view=trees"
+          href="/dashboard/trees"
           className="mb-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-forest-600 hover:underline"
         >
           <ArrowLeft aria-hidden="true" className="size-4" /> All trees

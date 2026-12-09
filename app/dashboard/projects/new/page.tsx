@@ -15,10 +15,10 @@ export const metadata: Metadata = {
 
 export default function NewProjectPage() {
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+    <div className="mx-auto w-full max-w-3xl">
       <DashboardHeader title="New project">
-        <Link href="/dashboard" className="mb-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-forest-600 hover:underline">
-          <ArrowLeft aria-hidden="true" className="size-4" /> Dashboard
+        <Link href="/dashboard/projects" className="mb-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-forest-600 hover:underline">
+          <ArrowLeft aria-hidden="true" className="size-4" /> All projects
         </Link>
       </DashboardHeader>
       <div className="mt-8">

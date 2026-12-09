@@ -1,10 +1,11 @@
-import { ArrowLeft, CalendarDays, Info, MapPin, Sprout, UserRound } from "lucide-react";
+import { ArrowLeft, CalendarDays, Info, MapPin, Settings2, Sprout, UserRound } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { HealthBadge } from "@/components/trees/HealthBadge";
 import { TreeCodeForm } from "@/components/trees/TreeCodeForm";
+import { TREE_STATUS_LABEL } from "@/lib/constants";
 import { GrowthSparkline } from "@/components/trees/GrowthSparkline";
 import { TreeTag } from "@/components/trees/TreeTag";
 import { ButtonLink } from "@/components/ui/ButtonLink";
@@ -12,15 +13,7 @@ import { StatePanel } from "@/components/ui/StatePanel";
 import { formatDate } from "@/lib/format";
 import { normalizeTreeCode } from "@/lib/tree-code";
 import { getTreeProfile } from "@/lib/trees";
-import type { MonitoringCheck, TreeProfile, TreeStatus } from "@/lib/types";
-
-const TREE_STATUS_LABEL: Record<TreeStatus, string> = {
-  seedling: "Seedling",
-  growing: "Growing",
-  established: "Established",
-  replaced: "Replaced",
-  lost: "Lost",
-};
+import type { MonitoringCheck, TreeProfile } from "@/lib/types";
 
 export async function generateMetadata({ params }: PageProps<"/trees/[code]">): Promise<Metadata> {
   const { code } = await params;
@@ -158,10 +151,18 @@ function TreeProfileView({ tree }: { tree: TreeProfile }) {
         </aside>
       </div>
 
-      <p data-print-hide className="mt-10 flex items-start gap-2 text-sm text-stone-600">
-        <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-        Demo data: an illustrative record, not an official or verified one.
-      </p>
+      <div data-print-hide className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-stone-200 pt-6">
+        <p className="flex items-start gap-2 text-sm text-stone-600">
+          <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          Demo data: an illustrative record, not an official or verified one.
+        </p>
+        <Link
+          href={`/dashboard/trees/${tree.code}`}
+          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-forest-600 hover:underline"
+        >
+          <Settings2 aria-hidden="true" className="size-4" /> Manage this tree
+        </Link>
+      </div>
     </div>
   );
 }

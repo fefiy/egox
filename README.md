@@ -6,7 +6,9 @@ initiatives, explore projects, follow QR-tagged trees, ask a climate assistant, 
 > **Demo prototype.** All projects, trees, people and records are fictional and illustrative: not official, not
 > verified, and not endorsed by any institution.
 
-**Status:** Phase 0 (setup and layout shell). See [PLAN.md](PLAN.md) for the full build plan.
+**Status:** tree identity pages with QR tags and the management dashboard work. Landing page, projects, map and assistant are in progress.
+
+**Dashboard demo access:** open `/dashboard` and use passcode `egox-demo` (shown on the login screen). This is a demo gate, not real authentication.
 
 ## Stack
 

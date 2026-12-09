@@ -6,7 +6,9 @@ initiatives, explore projects, follow QR-tagged trees, ask a climate assistant, 
 > **Demo prototype.** All projects, trees, people and records are fictional and illustrative: not official, not
 > verified, and not endorsed by any institution.
 
-**Status:** tree identity pages with QR tags and the management dashboard work. Landing page, projects, map and assistant are in progress.
+**Status:** landing page, projects, climate map, tree identity pages with QR tags, climate assistant and the management dashboard all work. Architecture notes are still to come.
+
+**Climate assistant:** retrieval only, no language model. It returns the best-matching section of the documents in `knowledge/` with its source, and says it doesn't know when no section covers the question well enough. Recorded test results are in `knowledge/test-questions.md`.
 
 **Dashboard demo access:** open `/dashboard` and use passcode `egox-demo` (shown on the login screen). This is a demo gate, not real authentication.
 
@@ -37,3 +39,5 @@ Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · Supabase (Postgres) · 
 | `npm run dev` | Start the development server |
 | `npm run build` | Production build |
 | `npm run lint` | ESLint |
+| `npm run reset-demo` | Restore the fictional demo data (undo dashboard changes) |
+| `npm run load-kb` | Load `knowledge/*.md` into the assistant's search table (run after editing the documents) |

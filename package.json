@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "reset-demo": "node --env-file=.env scripts/reset-demo.mts"
+    "reset-demo": "node --env-file=.env scripts/reset-demo.mts",
+    "load-kb": "node --env-file=.env scripts/load-kb.mts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

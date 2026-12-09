@@ -32,11 +32,12 @@ export function MapExplorer({ projects, initialSlug }: Props) {
   const [selectedSlug, setSelectedSlug] = useState<string | null>(
     projects.some((p) => p.slug === initialSlug) ? initialSlug : null,
   );
-  const [hidden, setHidden] = useState<Set<ProjectCategory>>(new Set());
+  // Categories picked with the chips. None picked = show every project.
+  const [chosen, setChosen] = useState<Set<ProjectCategory>>(new Set());
   const [view, setView] = useState<"map" | "list">("map");
   const [tilesFailed, setTilesFailed] = useState(false);
 
-  const visible = projects.filter((p) => !hidden.has(p.category));
+  const visible = chosen.size === 0 ? projects : projects.filter((p) => chosen.has(p.category));
   const selected = visible.find((p) => p.slug === selectedSlug) ?? null;
   const categories = PROJECT_CATEGORY_VALUES.filter((c) => projects.some((p) => p.category === c));
 
@@ -47,7 +48,7 @@ export function MapExplorer({ projects, initialSlug }: Props) {
   }
 
   function toggleCategory(category: ProjectCategory) {
-    setHidden((current) => {
+    setChosen((current) => {
       const next = new Set(current);
       if (next.has(category)) next.delete(category);
       else next.add(category);
@@ -57,10 +58,20 @@ export function MapExplorer({ projects, initialSlug }: Props) {
 
   return (
     <div className="mt-6">
-      <div role="group" aria-label="Show categories" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+      <div role="group" aria-label="Filter by category" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+        <button
+          type="button"
+          aria-pressed={chosen.size === 0}
+          onClick={() => setChosen(new Set())}
+          className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm font-semibold transition-colors ${
+            chosen.size === 0 ? "border-forest-600 bg-forest-600 text-white" : "border-stone-200 bg-white text-ink-900 hover:border-forest-600"
+          }`}
+        >
+          All
+        </button>
         {categories.map((c) => {
           const { icon: Icon, hex } = CATEGORY_STYLE[c];
-          const on = !hidden.has(c);
+          const on = chosen.has(c);
           return (
             <button
               key={c}
@@ -68,10 +79,10 @@ export function MapExplorer({ projects, initialSlug }: Props) {
               aria-pressed={on}
               onClick={() => toggleCategory(c)}
               className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors ${
-                on ? "border-forest-600 bg-white text-ink-900" : "border-stone-200 bg-stone-200/50 text-stone-600 line-through"
+                on ? "border-forest-600 bg-forest-600 text-white" : "border-stone-200 bg-white text-ink-900 hover:border-forest-600"
               }`}
             >
-              <span aria-hidden="true" className="size-3 rounded-full ring-2 ring-white" style={{ background: on ? hex : "#a3aea9" }} />
+              <span aria-hidden="true" className="size-3 rounded-full ring-2 ring-white" style={{ background: hex }} />
               <Icon aria-hidden="true" className="size-4" />
               {CATEGORY_LABEL[c]}
             </button>
@@ -107,46 +118,37 @@ export function MapExplorer({ projects, initialSlug }: Props) {
           <h2 id="map-list-heading" className="sr-only">
             Projects on the map
           </h2>
-          {visible.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-stone-200 p-6 text-center">
-              <p className="font-semibold">All categories are hidden.</p>
-              <button type="button" onClick={() => setHidden(new Set())} className="mt-2 min-h-11 font-semibold text-forest-600 underline">
-                Show all categories
-              </button>
-            </div>
-          ) : (
-            <ul className="space-y-2 lg:h-[70vh] lg:overflow-y-auto lg:pr-1">
-              {visible.map((p) => {
-                const isSelected = p.slug === selected?.slug;
-                return (
-                  <li key={p.slug}>
-                    <button
-                      type="button"
-                      aria-pressed={isSelected}
-                      onClick={() => select(p.slug, "list")}
-                      className={`w-full rounded-2xl border p-4 text-left transition-colors ${
-                        isSelected ? "border-forest-600 bg-mint-50 ring-2 ring-forest-600" : "border-stone-200 bg-white hover:border-forest-600"
-                      }`}
-                    >
-                      <span className="flex items-start gap-3">
-                        <span
-                          aria-hidden="true"
-                          className="mt-1.5 size-3 shrink-0 rounded-full ring-2 ring-white"
-                          style={{ background: CATEGORY_STYLE[p.category].hex }}
-                        />
-                        <span className="min-w-0">
-                          <span className="block font-semibold break-words">{p.name}</span>
-                          <span className="mt-0.5 block text-sm text-stone-600">
-                            {CATEGORY_LABEL[p.category]} · {p.location_name.split(",")[0]}, {p.region}
-                          </span>
+          <ul className="space-y-2 lg:h-[70vh] lg:overflow-y-auto lg:pr-1">
+            {visible.map((p) => {
+              const isSelected = p.slug === selected?.slug;
+              return (
+                <li key={p.slug}>
+                  <button
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => select(p.slug, "list")}
+                    className={`w-full rounded-2xl border p-4 text-left transition-colors ${
+                      isSelected ? "border-forest-600 bg-mint-50 ring-2 ring-forest-600" : "border-stone-200 bg-white hover:border-forest-600"
+                    }`}
+                  >
+                    <span className="flex items-start gap-3">
+                      <span
+                        aria-hidden="true"
+                        className="mt-1.5 size-3 shrink-0 rounded-full ring-2 ring-white"
+                        style={{ background: CATEGORY_STYLE[p.category].hex }}
+                      />
+                      <span className="min-w-0">
+                        <span className="block font-semibold break-words">{p.name}</span>
+                        <span className="mt-0.5 block text-sm text-stone-600">
+                          {CATEGORY_LABEL[p.category]} · {p.location_name.split(",")[0]}, {p.region}
                         </span>
                       </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         </section>
 
         <section

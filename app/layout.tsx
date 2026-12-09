@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { AssistantWidget } from "@/components/assistant/AssistantWidget";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { SkipLink } from "@/components/layout/SkipLink";
+import { QUESTION_MAX_LENGTH, STARTER_QUESTIONS } from "@/lib/assistant";
 import "./globals.css";
 
 const inter = Inter({
@@ -36,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <Footer />
+        <AssistantWidget starters={STARTER_QUESTIONS} maxLength={QUESTION_MAX_LENGTH} />
       </body>
     </html>
   );

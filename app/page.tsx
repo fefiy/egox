@@ -226,7 +226,7 @@ const TRY_IT: { href: string; icon: LucideIcon; title: string; text: string }[] 
     text: "Open exactly what a phone shows after scanning a tree's QR tag.",
   },
   {
-    href: "/assistant",
+    href: "#assistant",
     icon: MessageCircleQuestion,
     title: "Ask the climate assistant",
     text: "Answers from a small knowledge base, with sources, and honest about what it doesn't know.",

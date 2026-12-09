@@ -8,7 +8,7 @@ initiatives, explore projects, follow QR-tagged trees, ask a climate assistant, 
 
 **Status:** landing page, projects, climate map, tree identity pages with QR tags, climate assistant and the management dashboard all work. Architecture notes are still to come.
 
-**Climate assistant:** retrieval only, no language model. It returns the best-matching section of the documents in `knowledge/` with its source, and says it doesn't know when no section covers the question well enough. Recorded test results are in `knowledge/test-questions.md`.
+**Climate assistant:** a chat bubble in the bottom-right corner of every page. Retrieval only, no language model. It returns the best-matching section of the documents in `knowledge/` with its source, and says it doesn't know when no section covers the question well enough. Recorded test results are in `knowledge/test-questions.md`.
 
 **Dashboard demo access:** open `/dashboard` and use passcode `egox-demo` (shown on the login screen). This is a demo gate, not real authentication.
 

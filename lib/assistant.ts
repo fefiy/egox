@@ -1,5 +1,4 @@
 import "server-only";
-import { createPublicClient } from "@/lib/supabase/server";
 
 export const QUESTION_MAX_LENGTH = 300;
 
@@ -20,21 +19,3 @@ export const STARTER_QUESTIONS = [
   "How can solar power help rural communities?",
 ];
 
-export type KnowledgeDoc = { source_file: string; doc_title: string; sections: string[] };
-
-/** The documents the assistant can answer from, for the "What I know" list. */
-export async function listKnowledge(): Promise<KnowledgeDoc[]> {
-  const { data, error } = await createPublicClient()
-    .from("kb_chunks")
-    .select("source_file, doc_title, section")
-    .order("id");
-  if (error) throw new Error(`Couldn't load the knowledge base: ${error.message}`);
-
-  const docs = new Map<string, KnowledgeDoc>();
-  for (const row of data) {
-    const doc: KnowledgeDoc = docs.get(row.source_file) ?? { source_file: row.source_file, doc_title: row.doc_title, sections: [] };
-    doc.sections.push(row.section);
-    docs.set(row.source_file, doc);
-  }
-  return [...docs.values()];
-}

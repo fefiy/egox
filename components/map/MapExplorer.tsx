@@ -176,7 +176,7 @@ export function MapExplorer({ projects, initialSlug }: Props) {
       {/* On phones the List view hides the map with visibility only, so Leaflet keeps its real size. */}
       {/* Phones: the selected project sits pinned at the bottom so "View project" is always reachable. */}
       {selected && view === "map" && (
-        <div className="fixed inset-x-0 bottom-0 z-[1000] p-3 lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-[1000] p-3 pr-20 lg:hidden">
           <SelectedProjectCard project={selected} onClose={() => select(null, "map")} />
         </div>
       )}

@@ -285,9 +285,10 @@ function TurnResult({ turn, onAsk, pending }: { turn: Turn; onAsk: AskFn; pendin
           {result.source.section}
         </span>
       </p>
+      {/* Close runners-up: when the best match answers a slightly different question, the right one is a tap away. */}
       {result.related.length > 0 && (
-        <>
-          <p className="mt-3 text-sm font-semibold">Related:</p>
+        <div className="mt-3 rounded-2xl bg-mint-50 p-3">
+          <p className="text-sm font-semibold text-forest-800">Not quite what you asked? These may answer it:</p>
           <ul className="mt-2 flex flex-col items-start gap-2">
             {result.related.map((q) => (
               <li key={q}>
@@ -295,7 +296,7 @@ function TurnResult({ turn, onAsk, pending }: { turn: Turn; onAsk: AskFn; pendin
               </li>
             ))}
           </ul>
-        </>
+        </div>
       )}
     </div>
   );

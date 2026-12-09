@@ -3,6 +3,9 @@
 ## What is soil erosion?
 Soil erosion is the loss of the fertile top layer of soil, washed away by rain or blown away by wind. It happens fastest on steep, bare slopes. Once the topsoil is gone, crops grow poorly and the land holds less water.
 
+## What causes soil erosion?
+Soil erosion happens when rain or wind moves soil that nothing is holding in place, so the main cause is bare ground. Land loses its cover when forest is cleared, when animals overgraze it, and when fields are ploughed and left without crops or residue. Steep slopes make it worse because water runs downhill faster and carries more soil with it. Heavy, short rainstorms, ploughing up and down the slope instead of along it, and burning or removing crop residue all speed it up. In dry, windy lowlands, wind blows away loose, bare soil. In Ethiopia most erosion is caused by rain on cultivated and grazed hillsides.
+
 ## Why is soil erosion a big problem in the Ethiopian highlands?
 The highlands combine steep slopes, intense seasonal rain, long cultivation and livestock grazing, which leave much land without protective cover. Heavy rain then washes topsoil downhill into rivers and reservoirs. This lowers farm yields and fills dams and lakes with sediment.
 

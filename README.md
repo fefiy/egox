@@ -10,7 +10,7 @@ initiatives, explore projects, follow QR-tagged trees, ask a climate assistant, 
 
 | | |
 |---|---|
-| **Live demo** | LIVE_DEMO_URL |
+| **Live demo** | https://egox-ten.vercel.app/ |
 | **Dashboard passcode** | `egox-demo` (open `/dashboard`; the passcode is also shown on the login screen) |
 | **Sample tree code** | `EGX-TR-0001`: open `/trees/EGX-TR-0001`, or type `1` in the search on `/trees` |
 | **Ask the assistant** | Click the chat bubble (bottom right) and try "Why do so many planted trees die?" |

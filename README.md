@@ -6,7 +6,7 @@ initiatives, explore projects, follow QR-tagged trees, ask a climate assistant, 
 > **Demo prototype.** All projects, trees, people and records are fictional and illustrative: not official, not
 > verified, and not endorsed by any institution.
 
-**Status:** landing page, projects, climate map, tree identity pages with QR tags, climate assistant and the management dashboard all work. Architecture notes are still to come.
+**Status:** landing page, projects, climate map, tree identity pages with QR tags, climate assistant and the management dashboard all work. Design decisions, assumptions and limitations are in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 **Climate assistant:** a chat bubble in the bottom-right corner of every page. Retrieval only: it returns the best-matching section of the documents in `knowledge/` with its source, and says it doesn't know when nothing matches well enough. Search is by meaning: the `ask` Supabase Edge Function embeds the question with Supabase's built-in `gte-small` model (no API key) and finds the closest section with pgvector. If the function can't be reached, the app falls back to Postgres keyword search. Recorded test results are in `knowledge/test-questions.md`.
 

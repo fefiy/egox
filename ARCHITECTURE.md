@@ -1,6 +1,6 @@
 # Architecture & assumptions
 
-A short note on how the E-GOX demo is built, the decisions behind it, what it assumes, and where it stops.
+A short note on how the E-GOX demo is built, the decisions behind it, what it assumes, and its main limits.
 See [README.md](README.md) for setup.
 
 ## Overview
@@ -65,9 +65,6 @@ two sections.
 actions re-check). The passcode is printed on the login screen so reviewers are never blocked. This keeps casual
 visitors out of the write tools without the cost of a real auth system.
 
-**Resettable demo data.** `npm run reset-demo` calls `reset_demo_data()` to restore the fictional seed, so the
-demo can be rehearsed and restored before the interview.
-
 ## Assumptions
 
 - All projects, trees, contributors and checks are fictional; nothing is official, verified or endorsed.
@@ -78,19 +75,6 @@ demo can be rehearsed and restored before the interview.
 
 ## Limitations
 
-- **No real authentication or authorisation.** Anyone who reads the passcode can edit. Row Level Security is off
-  and table grants are the only gate (anon = read-only). For real use: Supabase Auth, roles, and RLS policies
-  (the SQL to enable them is noted in the first migration).
-- **Assistant is extractive only.** It can't summarise across sections, hold multi-turn context, or answer anything
-  outside its six documents. A few loosely worded but answerable questions fall below the cut-off.
-- **No offline / field mode.** Monitoring checks need a connection; no photo uploads or GPS capture on site.
-- **No moderation or verification workflow** for monitoring data: any check entered is shown as recorded.
-- **No automated tests** beyond the assistant's recorded question set; flows were tested by hand.
-- **English only**; no Amharic or other local-language UI yet.
-- **QR codes depend on the deployed URL.** Codes printed against one domain break if the site moves.
-- **Map** uses public OpenStreetMap tiles without caching or clustering; fine for tens of projects, not thousands.
-
-## What I'd do next
-
-Supabase Auth with organisation roles and RLS; Amharic UI; offline-capable monitoring with photos and GPS;
-verification states on checks; an LLM layer on top of the existing retrieval that may only quote cited sections.
+- **Demo access, not real login:** anyone with the passcode can edit. Real use would need Supabase Auth, roles and Row Level Security.
+- **Assistant quotes, it doesn't converse:** it returns one cited section from six documents and says "I don't know" otherwise.
+- **Online and English only:** no offline field mode, photo uploads or Amharic interface yet.

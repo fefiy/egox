@@ -31,7 +31,11 @@ The assistant uses two functions in `supabase/functions/`: `ask` (search by mean
    ```bash
    cp .env.example .env.local
    ```
-4. Start the dev server and open http://localhost:3000:
+4. Set up the database: in the Supabase SQL Editor, run the files in `supabase/migrations/` in name order, then
+   `supabase/seed.sql` (loads the fictional demo data). Then load the assistant's documents with
+   `npm run load-kb` and `npm run embed-kb`, after deploying the Edge Functions (see above). These scripts read
+   `.env`, so copy your values there too.
+5. Start the dev server and open http://localhost:3000:
    ```bash
    npm run dev
    ```

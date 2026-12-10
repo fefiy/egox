@@ -10,6 +10,7 @@ import { HealthBadge } from "@/components/trees/HealthBadge";
 import { TREE_STATUS_LABEL, TREE_STATUS_VALUES } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
 import { normalizeTreeCode } from "@/lib/tree-code";
+import { ethiopiaToday } from "@/lib/tree-form";
 import { getTreeProfile } from "@/lib/trees";
 
 export const metadata: Metadata = {
@@ -40,7 +41,8 @@ async function ManageTree({
 
   // A fresh idempotency key per render; the page re-renders after each successful save.
   const requestId = crypto.randomUUID();
-  const today = new Date().toISOString().slice(0, 10);
+  // Ethiopia's date, like the planting date: in UTC, a tree planted "today" after 21:00 UTC couldn't get a check.
+  const today = ethiopiaToday();
   const latest = tree.checks[0];
 
   return (

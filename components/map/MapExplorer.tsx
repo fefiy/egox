@@ -91,7 +91,7 @@ export function MapExplorer({ projects, initialSlug }: Props) {
             );
           })}
         </div>
-        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-white sm:hidden" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-linear-to-l from-cream-50 via-cream-50/80 to-transparent sm:hidden" />
       </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">

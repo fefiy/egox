@@ -348,7 +348,7 @@ function ClosingCta() {
             <ButtonLink href="/map" variant="accent">
               <Map aria-hidden="true" className="size-4" /> Open the map
             </ButtonLink>
-            <ButtonLink href="/trees" variant="inverse">
+            <ButtonLink href="/trees#find-tree" variant="inverse">
               Find a tree by its code
             </ButtonLink>
           </div>

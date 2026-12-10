@@ -37,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={<header className="sticky top-0 z-40 h-16 border-b border-stone-200/80 bg-cream-50/85" />}>
           <Header />
         </Suspense>
-        <main id="main" tabIndex={-1} className="flex flex-1 flex-col focus:outline-none">
+        <main id="main" tabIndex={-1} className="flex flex-1 flex-col pb-20 focus:outline-none sm:pb-24">
           {children}
         </main>
         <Footer />

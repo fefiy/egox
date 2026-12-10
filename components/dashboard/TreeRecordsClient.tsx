@@ -145,7 +145,7 @@ export function TreeRecordsClient({
                 <tr key={t.id} className="border-b border-stone-200 align-middle">
                   <th scope="row" className="py-3 pr-4 font-semibold">
                     {t.species_common}
-                    <span className="block text-sm font-normal text-stone-600">{t.code}</span>
+                    <span className="block text-sm font-normal whitespace-nowrap text-stone-600">{t.code}</span>
                   </th>
                   <td className="max-w-56 py-3 pr-4 break-words">{t.project_name}</td>
                   <td className="py-3 pr-4">

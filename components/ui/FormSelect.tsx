@@ -1,12 +1,37 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import Select from "react-select";
+import Select, { components, type ClearIndicatorProps } from "react-select";
 import { formatOption, selectClassNames, type SelectOption } from "@/components/ui/SearchSelect";
 
 export type FormSelectOption = SelectOption & { isDisabled?: boolean };
 
 const noopSubscribe = () => () => {};
+
+/**
+ * react-select hides its clear (×) control from assistive tech (aria-hidden) and only handles the mouse.
+ * This exposes it as a labelled button that also works with Enter and Space.
+ */
+function AccessibleClearIndicator(props: ClearIndicatorProps<FormSelectOption, false>) {
+  return (
+    <components.ClearIndicator
+      {...props}
+      innerProps={{
+        ...props.innerProps,
+        "aria-hidden": undefined,
+        role: "button",
+        tabIndex: 0,
+        "aria-label": "Clear selection",
+        onKeyDown: (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            props.clearValue();
+          }
+        },
+      }}
+    />
+  );
+}
 
 type Props = {
   id: string;
@@ -94,6 +119,7 @@ export function FormSelect({
       value={selectedOption}
       onChange={handleChange}
       formatOptionLabel={formatOption}
+      components={{ ClearIndicator: AccessibleClearIndicator }}
       aria-invalid={ariaInvalid}
       aria-describedby={ariaDescribedBy}
       menuPortalTarget={typeof document !== "undefined" ? document.body : undefined}

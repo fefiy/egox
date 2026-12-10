@@ -17,9 +17,20 @@ export function growthSummary(points: { checked_on: string; height_cm: number }[
 }
 
 type GrowthSparklineProps = {
-  /** Any order; checks without a height are skipped. */
+  /** Newest first (as getTreeProfile returns them); checks without a height are skipped. */
   checks: MonitoringCheck[];
 };
+
+/** One point per day: the newest check with a height on that day, oldest day first. */
+function dailyHeights(checks: MonitoringCheck[]): { checked_on: string; height_cm: number }[] {
+  const byDay = new Map<string, number>();
+  for (const c of checks) {
+    if (c.height_cm !== null && !byDay.has(c.checked_on)) byDay.set(c.checked_on, c.height_cm);
+  }
+  return [...byDay]
+    .map(([checked_on, height_cm]) => ({ checked_on, height_cm }))
+    .sort((a, b) => a.checked_on.localeCompare(b.checked_on));
+}
 
 /**
  * Height over time as a small line chart (a line, because the question is "how has it changed?").
@@ -27,10 +38,7 @@ type GrowthSparklineProps = {
  */
 export function GrowthSparkline({ checks }: GrowthSparklineProps) {
   const summaryId = useId();
-  const points = checks
-    .filter((c): c is MonitoringCheck & { height_cm: number } => c.height_cm !== null)
-    .map((c) => ({ checked_on: c.checked_on, height_cm: c.height_cm }))
-    .sort((a, b) => a.checked_on.localeCompare(b.checked_on));
+  const points = dailyHeights(checks);
 
   if (points.length < 2) return null;
 

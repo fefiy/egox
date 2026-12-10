@@ -1,12 +1,14 @@
 import "server-only";
+import { cache } from "react";
 import { createPublicClient } from "@/lib/supabase/server";
 import type { MonitoringCheck, TreeHealth, TreeProfile, TreeSummary } from "@/lib/types";
 
 /**
  * All tagged trees with their project and latest observed health, ordered by code.
  * Small dataset (a demo), so filtering by health happens in the page rather than in SQL.
+ * Wrapped in cache() so the lookup form and the results share one query per request.
  */
-export async function listTrees(): Promise<TreeSummary[]> {
+export const listTrees = cache(async (): Promise<TreeSummary[]> => {
   const supabase = createPublicClient();
 
   const { data, error } = await supabase
@@ -35,7 +37,7 @@ export async function listTrees(): Promise<TreeSummary[]> {
       latest: latest ? { checked_on: latest.checked_on, health: latest.health as TreeHealth } : null,
     };
   });
-}
+});
 
 /**
  * Loads a tree's public profile with its project and full monitoring history (newest first).
@@ -54,6 +56,8 @@ export async function getTreeProfile(code: string): Promise<TreeProfile | null> 
     )
     .eq("code", code)
     .order("checked_on", { referencedTable: "tree_monitoring", ascending: false })
+    // Same-day checks: the one entered last is the latest (matches the tree_latest_check view).
+    .order("created_at", { referencedTable: "tree_monitoring", ascending: false })
     .maybeSingle();
 
   if (error) {

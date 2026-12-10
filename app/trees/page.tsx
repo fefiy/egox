@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { healthLabel } from "@/components/trees/HealthBadge";
 import { TreeCard } from "@/components/trees/TreeCard";
+import { TreeCodeForm } from "@/components/trees/TreeCodeForm";
 import { TreeProjectFilter } from "@/components/trees/TreeProjectFilter";
 import { listTrees } from "@/lib/trees";
 import { TREE_HEALTH_VALUES, type TreeHealth } from "@/lib/types";
@@ -22,6 +23,13 @@ export default function TreesPage({ searchParams }: PageProps<"/trees">) {
           health has changed since planting.
         </p>
       </header>
+
+      {/* Target of the home page's "Find a tree by its code" link; outside the results' Suspense so it exists at once. */}
+      <div id="find-tree" className="mt-8 scroll-mt-24 rounded-2xl border border-stone-200 bg-mint-50 p-4 sm:p-6">
+        <Suspense fallback={<TreeCodeForm />}>
+          <TreeLookup />
+        </Suspense>
+      </div>
 
       <Suspense fallback={<TreeGridSkeleton />}>
         <TreeResults searchParams={searchParams} />
@@ -106,6 +114,17 @@ async function TreeResults({ searchParams }: { searchParams: PageProps<"/trees">
       )}
     </section>
   );
+}
+
+/** Code lookup with search over the tagged trees; until they load, typed codes still work. */
+async function TreeLookup() {
+  const trees = await listTrees();
+  const options = trees.map((t) => ({
+    value: t.code,
+    label: `${t.code} · ${t.species_common}`,
+    hint: t.location_name,
+  }));
+  return <TreeCodeForm trees={options} />;
 }
 
 function FilterChip({ href, active, label, count }: { href: string; active: boolean; label: string; count: number }) {

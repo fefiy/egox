@@ -8,16 +8,20 @@ export function TreeProjectFilter({
   projects,
   selected,
   health,
+  terms = [],
 }: {
   projects: string[];
   selected: string | null;
   health: string | null;
+  /** Search terms to keep in the URL. */
+  terms?: string[];
 }) {
   const router = useRouter();
   const id = useId();
 
   function onChange(nextProject: string) {
     const params = new URLSearchParams();
+    for (const term of terms) params.append("q", term);
     if (health) params.set("health", health);
     if (nextProject) params.set("project", nextProject);
     const query = params.toString();

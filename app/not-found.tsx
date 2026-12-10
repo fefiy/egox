@@ -14,7 +14,7 @@ export default function NotFound() {
           <ButtonLink href="/projects" variant="secondary">
             Browse projects
           </ButtonLink>
-          <ButtonLink href="/trees#find-tree" variant="secondary">
+          <ButtonLink href="/trees" variant="secondary">
             Find a tree by its code
           </ButtonLink>
         </>

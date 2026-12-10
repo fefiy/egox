@@ -3,10 +3,11 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { healthLabel } from "@/components/trees/HealthBadge";
 import { TreeCard } from "@/components/trees/TreeCard";
-import { TreeCodeForm } from "@/components/trees/TreeCodeForm";
 import { TreeProjectFilter } from "@/components/trees/TreeProjectFilter";
+import { TreeSearch } from "@/components/trees/TreeSearch";
+import { normalizeTreeCode } from "@/lib/tree-code";
 import { listTrees } from "@/lib/trees";
-import { TREE_HEALTH_VALUES, type TreeHealth } from "@/lib/types";
+import { TREE_HEALTH_VALUES, type TreeHealth, type TreeSummary } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Tagged trees",
@@ -24,13 +25,6 @@ export default function TreesPage({ searchParams }: PageProps<"/trees">) {
         </p>
       </header>
 
-      {/* Target of the home page's "Find a tree by its code" link; outside the results' Suspense so it exists at once. */}
-      <div id="find-tree" className="mt-8 scroll-mt-24 rounded-2xl border border-stone-200 bg-mint-50 p-4 sm:p-6">
-        <Suspense fallback={<TreeCodeForm />}>
-          <TreeLookup />
-        </Suspense>
-      </div>
-
       <Suspense fallback={<TreeGridSkeleton />}>
         <TreeResults searchParams={searchParams} />
       </Suspense>
@@ -38,8 +32,35 @@ export default function TreesPage({ searchParams }: PageProps<"/trees">) {
   );
 }
 
-function treesHref(health: TreeHealth | null, project: string | null) {
+/** A tree matches a search term if its code, species, place or project contains it (codes may be typed loosely). */
+function matchesTerm(tree: TreeSummary, term: string): boolean {
+  const code = normalizeTreeCode(term);
+  if (code) return tree.code === code;
+  const haystack = [tree.code, tree.species_common, tree.species_scientific ?? "", tree.location_name, tree.project_name]
+    .join(" ")
+    .toLowerCase();
+  return haystack.includes(term.toLowerCase());
+}
+
+/** Search options: each tree, each species and each place (the part of the location before the comma). */
+function searchGroups(trees: TreeSummary[]) {
+  const unique = (values: string[]) => Array.from(new Set(values)).sort((a, b) => a.localeCompare(b));
+  return [
+    {
+      label: "Trees",
+      options: trees.map((t) => ({ value: t.code, label: `${t.code} · ${t.species_common}`, hint: t.location_name })),
+    },
+    { label: "Species", options: unique(trees.map((t) => t.species_common)).map((s) => ({ value: s, label: s })) },
+    {
+      label: "Places",
+      options: unique(trees.map((t) => t.location_name.split(",")[0].trim())).map((p) => ({ value: p, label: p })),
+    },
+  ];
+}
+
+function treesHref(health: TreeHealth | null, project: string | null, terms: string[] = []) {
   const params = new URLSearchParams();
+  for (const term of terms) params.append("q", term);
   if (health) params.set("health", health);
   if (project) params.set("project", project);
   const query = params.toString();
@@ -50,6 +71,10 @@ async function TreeResults({ searchParams }: { searchParams: PageProps<"/trees">
   const params = await searchParams;
   const requestedHealth = typeof params.health === "string" ? params.health : undefined;
   const requestedProject = typeof params.project === "string" ? params.project : undefined;
+  const terms = (Array.isArray(params.q) ? params.q : params.q ? [params.q] : [])
+    .map((t) => t.trim())
+    .filter((t, i, all) => t.length > 0 && t.length <= 80 && all.indexOf(t) === i)
+    .slice(0, 12);
   // Unknown values (typos, old links) fall back to showing every tree.
   const health = TREE_HEALTH_VALUES.includes(requestedHealth as TreeHealth) ? (requestedHealth as TreeHealth) : null;
 
@@ -57,7 +82,9 @@ async function TreeResults({ searchParams }: { searchParams: PageProps<"/trees">
   const projectNames = Array.from(new Set(trees.map((t) => t.project_name))).sort((a, b) => a.localeCompare(b));
   const project = requestedProject && projectNames.includes(requestedProject) ? requestedProject : null;
 
-  const byProject = project ? trees.filter((t) => t.project_name === project) : trees;
+  // Several search terms widen the result (any of them); project and health then narrow it.
+  const searched = terms.length > 0 ? trees.filter((t) => terms.some((term) => matchesTerm(t, term))) : trees;
+  const byProject = project ? searched.filter((t) => t.project_name === project) : searched;
   const visible = health ? byProject.filter((t) => t.latest?.health === health) : byProject;
   const countFor = (value: TreeHealth) => byProject.filter((t) => t.latest?.health === value).length;
 
@@ -67,14 +94,16 @@ async function TreeResults({ searchParams }: { searchParams: PageProps<"/trees">
         Trees
       </h2>
 
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <TreeSearch groups={searchGroups(trees)} selected={terms} health={health} project={project} />
+
+      <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <nav aria-label="Filter by latest health">
           <ul className="flex flex-wrap gap-2">
-            <FilterChip href={treesHref(null, project)} active={health === null} label="All" count={byProject.length} />
+            <FilterChip href={treesHref(null, project, terms)} active={health === null} label="All" count={byProject.length} />
             {TREE_HEALTH_VALUES.map((value) => (
               <FilterChip
                 key={value}
-                href={treesHref(value, project)}
+                href={treesHref(value, project, terms)}
                 active={health === value}
                 label={healthLabel(value)}
                 count={countFor(value)}
@@ -83,11 +112,11 @@ async function TreeResults({ searchParams }: { searchParams: PageProps<"/trees">
           </ul>
         </nav>
 
-        <TreeProjectFilter projects={projectNames} selected={project} health={health} />
+        <TreeProjectFilter projects={projectNames} selected={project} health={health} terms={terms} />
       </div>
 
       <p role="status" className="mt-4 text-sm text-stone-600">
-        {health || project
+        {health || project || terms.length > 0
           ? `Showing ${visible.length} of ${trees.length} tagged trees${project ? ` in ${project}` : ""}${
               health ? ` (${healthLabel(health).toLowerCase()})` : ""
             }.`
@@ -105,7 +134,9 @@ async function TreeResults({ searchParams }: { searchParams: PageProps<"/trees">
       ) : (
         <div className="mt-4 rounded-2xl border border-dashed border-stone-200 p-8 text-center">
           <p className="font-semibold">
-            No trees are currently {health ? healthLabel(health).toLowerCase() : "tagged"}.
+            {terms.length > 0
+              ? "No tagged tree matches your search."
+              : `No trees are currently ${health ? healthLabel(health).toLowerCase() : "tagged"}.`}
           </p>
           <Link href="/trees" className="mt-3 inline-flex min-h-11 items-center font-semibold text-forest-600 underline">
             Show all trees
@@ -114,17 +145,6 @@ async function TreeResults({ searchParams }: { searchParams: PageProps<"/trees">
       )}
     </section>
   );
-}
-
-/** Code lookup with search over the tagged trees; until they load, typed codes still work. */
-async function TreeLookup() {
-  const trees = await listTrees();
-  const options = trees.map((t) => ({
-    value: t.code,
-    label: `${t.code} · ${t.species_common}`,
-    hint: t.location_name,
-  }));
-  return <TreeCodeForm trees={options} />;
 }
 
 function FilterChip({ href, active, label, count }: { href: string; active: boolean; label: string; count: number }) {

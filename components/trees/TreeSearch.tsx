@@ -54,7 +54,7 @@ export function TreeSearch({ groups, selected, health, project }: Props) {
   if (!enhanced) {
     // Before JavaScript: a plain search box that submits one term.
     return (
-      <form action="/trees" role="search" className="w-full">
+      <form action="/trees" role="search" className="w-full sm:w-1/2">
         <input
           type="search"
           name="q"
@@ -68,7 +68,7 @@ export function TreeSearch({ groups, selected, health, project }: Props) {
   }
 
   return (
-    <div role="search" className="relative w-full">
+    <div role="search" className="relative w-full sm:w-1/2">
       <CreatableSelect<SelectOption, true>
         isMulti
         instanceId="tree-search"
@@ -84,7 +84,7 @@ export function TreeSearch({ groups, selected, health, project }: Props) {
           multiValueRemove: () => "rounded-r-lg px-1.5 self-stretch hover:bg-forest-600 hover:text-white",
           groupHeading: () => "px-3 pt-2 pb-1 text-xs font-semibold tracking-wide text-stone-600 uppercase",
         }}
-        placeholder="Search trees by code, species or place… add as many as you like"
+        placeholder="Search by code, species or place…"
         options={groups}
         value={value}
         onChange={(options) => apply(options.map((o) => o.value))}
@@ -100,8 +100,8 @@ export function TreeSearch({ groups, selected, health, project }: Props) {
         styles={{ menuPortal: (b) => ({ ...b, zIndex: 1100 }) }}
         components={{ DropdownIndicator: null }}
       />
-      {/* Pinned to the first row, so it stays put when picked terms wrap onto more lines. */}
-      <Search aria-hidden="true" className="pointer-events-none absolute top-3.5 left-3.5 size-5 text-stone-600" />
+      {/* Vertically centred in the field. */}
+      <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-stone-600" />
     </div>
   );
 }

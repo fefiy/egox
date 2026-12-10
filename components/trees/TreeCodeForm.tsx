@@ -1,10 +1,8 @@
 "use client";
 
-import { Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useState, useSyncExternalStore, type FormEvent } from "react";
 import CreatableSelect from "react-select/creatable";
-import { buttonBase, buttonStyles } from "@/components/ui/ButtonLink";
 import { formatOption, selectClassNames, type SelectOption } from "@/components/ui/SearchSelect";
 import { normalizeTreeCode } from "@/lib/tree-code";
 
@@ -51,13 +49,14 @@ export function TreeCodeForm({ defaultValue = "", trees = [] }: TreeCodeFormProp
 
   return (
     <form onSubmit={onSubmit} noValidate className="w-full max-w-md text-left">
-      <label htmlFor={inputId} className="block font-semibold text-ink-900">
+      {/* Visible text removed on request; screen readers still get the label and the hint. */}
+      <label htmlFor={inputId} className="sr-only">
         Find a tree
       </label>
-      <p id={hintId} className="mt-1 text-sm text-stone-600">
-        Search by species or place, or type the code under the QR tag, e.g. EGX-TR-0001.
+      <p id={hintId} className="sr-only">
+        Search by species or place, or type the code under the QR tag, e.g. EGX-TR-0001. Press Enter to open it.
       </p>
-      <div className="mt-2 flex gap-2">
+      <div className="flex gap-2">
         {enhanced ? (
           <CreatableSelect<SelectOption>
             inputId={inputId}
@@ -98,9 +97,6 @@ export function TreeCodeForm({ defaultValue = "", trees = [] }: TreeCodeFormProp
             className="min-h-11 w-full rounded-xl border border-stone-600/40 bg-white px-3 text-base aria-invalid:border-danger-700"
           />
         )}
-        <button type="submit" className={`${buttonBase} ${buttonStyles.primary} shrink-0`}>
-          <Search aria-hidden="true" className="size-4" /> Open
-        </button>
       </div>
       {error && (
         <p id={errorId} role="alert" className="mt-2 text-sm font-medium text-danger-700">
